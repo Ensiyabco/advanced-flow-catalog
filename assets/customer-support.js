@@ -7,7 +7,7 @@
     widget.dir = 'rtl';
     widget.setAttribute('aria-label', 'خدمة العملاء');
     // Same business number used by contact.html and catalog orders.
-    const phone = '966506645562';
+    const phone = '966509696204';
     const icon = '<svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path fill="currentColor" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3Zm0 23.6a10.5 10.5 0 0 1-5.4-1.5l-.5-.3-3.9 1 1-3.8-.3-.5A10.6 10.6 0 1 1 16 26.6Zm5.8-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1a8.7 8.7 0 0 1-4.3-3.8c-.3-.5.3-.5.9-1.7.1-.2.1-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.3 0-.6.1-.9.4-.9 1-1.3 2.1-.6 3.8 1.2 3 3.6 5.3 6.6 6.5 2.4 1 3.3.8 4.2.3.6-.4 1-1.5 1-2 0-.2-.1-.3-.4-.5Z"/></svg>';
     widget.innerHTML = '<section id="ensiyab-support-panel" role="dialog" aria-modal="false" aria-labelledby="ensiyab-support-title" hidden>' +
       '<div class="support-heading"><img src="assets/images/logo.webp" width="56" height="56" alt="شعار مؤسسة الأنسياب المتقدم"><div><strong id="ensiyab-support-title">مؤسسة الأنسياب المتقدم</strong><span>خدمة العملاء</span></div><button type="button" class="support-close" aria-label="إغلاق نافذة خدمة العملاء">×</button></div>' +
