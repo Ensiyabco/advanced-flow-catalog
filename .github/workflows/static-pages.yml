@@ -1,0 +1,47 @@
+name: Build product and category pages
+
+# يبني صفحة لكل منتج ولكل قسم من بيانات الكتالوج في Supabase، كل ليلة وعند الطلب.
+on:
+  schedule:
+    - cron: '17 0 * * *'   # 3:17 الفجر بتوقيت السعودية
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'tools/build-static-pages.mjs'
+      - '.github/workflows/static-pages.yml'
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: static-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Build pages
+        run: node tools/build-static-pages.mjs
+      - name: Commit if changed
+        run: |
+          git config user.name "ensiyabco-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A p c sitemap.xml
+          if git diff --cached --quiet; then
+            echo "No changes"
+          else
+            git commit -m "تحديث صفحات المنتجات والأقسام من الكتالوج"
+            git push
+          fi
+      - name: Rebuild GitHub Pages
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds" || true
