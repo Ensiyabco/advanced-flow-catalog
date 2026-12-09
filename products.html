@@ -3,6 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>
+// بعد نقل الموقع إلى ensiyabco.com: نصحّح روابط الصور القديمة المحفوظة في متصفح الزائر.
+(() => { try {
+  const OLD = 'https://ensiyabco.github.io/advanced-flow-catalog/';
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i), v = localStorage.getItem(k);
+    if (v && v.includes(OLD)) localStorage.setItem(k, v.split(OLD).join('https://ensiyabco.com/'));
+  }
+} catch (e) {} })();
+</script>
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#173b63">
   <meta name="mobile-web-app-capable" content="yes">
@@ -1621,12 +1631,14 @@ body.admin-mode .admin-command-inner .admin-tool-group{display:block!important;m
     }
 
     const placeholderImg = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="420" viewBox="0 0 600 420"><rect width="600" height="420" rx="24" fill="#f8fafc"/><rect x="2" y="2" width="596" height="416" rx="22" fill="none" stroke="#dbe5ee" stroke-width="4"/><g fill="#94a3b8" text-anchor="middle" font-family="Arial,Tahoma,sans-serif"><text x="300" y="190" font-size="72">📦</text><text x="300" y="260" font-size="34">لا توجد صورة</text></g></svg>`);
-    const legacyProductLogo = 'https://ensiyabco.github.io/advanced-flow-catalog/assets/images/logo.webp';
-    const productPlaceholderLogo = 'https://ensiyabco.github.io/advanced-flow-catalog/assets/images/ensiyabco-product-placeholder-20260910.jpeg';
-    const productImageUrl = src => src === legacyProductLogo ? productPlaceholderLogo : src;
+    const legacyProductLogo = 'https://ensiyabco.com/assets/images/logo.webp';
+    const productPlaceholderLogo = 'https://ensiyabco.com/assets/images/ensiyabco-product-placeholder-20260910.jpeg';
+    // روابط github.io القديمة تتحول للدومين الجديد
+    const fixOldSiteUrl = src => typeof src === 'string' ? src.replace('https://ensiyabco.github.io/advanced-flow-catalog/', 'https://ensiyabco.com/') : src;
+    const productImageUrl = src => { src = fixOldSiteUrl(src); return src === legacyProductLogo ? productPlaceholderLogo : src; };
     const replacementProductPlaceholder = 'assets/images/product-unavailable-20261018.png';
     function productDisplayImages(product) {
-      const images = product.images || [];
+      const images = (product.images || []).map(fixOldSiteUrl);
       // Show real photos without redundant logos; keep the stored catalog unchanged.
       const photos = images.filter(src => src !== legacyProductLogo && src !== productPlaceholderLogo);
       return photos.length ? photos : (images.length ? [replacementProductPlaceholder] : []);

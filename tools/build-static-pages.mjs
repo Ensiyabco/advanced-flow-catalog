@@ -19,7 +19,8 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const slug = s => String(s || '').trim()
   .replace(/[ً-ٰٟ]/g, '')
   .replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '').toLowerCase() || 'qism';
-const isPlaceholder = url => !url || /placeholder/i.test(url) || url.startsWith('file:');
+// الشعار العام مو صورة منتج حقيقية
+const isPlaceholder = url => !url || /placeholder/i.test(url) || /\/assets\/images\/logo\.webp$/.test(url) || url.startsWith('file:');
 const cleanName = p => String(p.sourceName || p.name || '').replace(/\s+—\s+[A-Z0-9-]+$/i, '').trim();
 const code = p => p.salesCode || p.sku || p.itemNumber || '';
 

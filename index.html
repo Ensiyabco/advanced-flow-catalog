@@ -3,7 +3,17 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="manifest" href="manifest.webmanifest">
+  <script>
+// بعد نقل الموقع إلى ensiyabco.com: نصحّح روابط الصور القديمة المحفوظة في متصفح الزائر.
+(() => { try {
+  const OLD = 'https://ensiyabco.github.io/advanced-flow-catalog/';
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i), v = localStorage.getItem(k);
+    if (v && v.includes(OLD)) localStorage.setItem(k, v.split(OLD).join('https://ensiyabco.com/'));
+  }
+} catch (e) {} })();
+</script>
+<link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#173b63">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
