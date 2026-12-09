@@ -12,7 +12,7 @@
       install: '<path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/>',
       share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>'
     };
-    const SHARE_URL = 'https://ensiyabco.github.io/advanced-flow-catalog/';
+    const SHARE_URL = 'https://ensiyabco.com/';
     const SHARE_TEXT = 'تصفّح منتجات الأنسياب المتقدم — شريككم في كل احتياج:';
     const nav = document.createElement('nav');
     nav.className = 'ensiyab-icon-nav';
