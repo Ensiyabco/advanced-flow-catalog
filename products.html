@@ -1668,7 +1668,8 @@ body.admin-mode .admin-command-inner .admin-tool-group{display:block!important;m
     }
     function visibleProducts(list) {
       const source = Array.isArray(list) ? list : products;
-      return adminMode ? source : source.filter(product => !isAdminOnlyCategory(product.mainCat));
+      // الزائر ما يشوف المنتجات الموقوف طلبها مؤقتًا؛ المشرف يشوف الكل.
+      return adminMode ? source : source.filter(product => !isAdminOnlyCategory(product.mainCat) && product.orderEnabled !== false);
     }
 
     // تحميل صور الأقسام الرئيسية بأمان.
@@ -1873,7 +1874,7 @@ body.admin-mode .admin-command-inner .admin-tool-group{display:block!important;m
       if (event) event.stopPropagation();
       const cat = categories[index];
       if (!cat) return;
-      const count = products.filter(p => p.mainCat === cat.name).length;
+      const count = visibleProducts(products).filter(p => p.mainCat === cat.name).length;
       if (count > 0) {
         return alert(`لا يمكن حذف القسم (${cat.name}) لأنه يحتوي على ${count} منتج. انقل أو احذف المنتجات أولاً.`);
       }
@@ -1959,7 +1960,7 @@ body.admin-mode .admin-command-inner .admin-tool-group{display:block!important;m
       const cat = categories[catIndex];
       if (!cat || !cat.subCats || cat.subCats[subIndex] === undefined) return;
       const subName = cat.subCats[subIndex];
-      const count = products.filter(p => p.mainCat === cat.name && p.subCat === subName).length;
+      const count = visibleProducts(products).filter(p => p.mainCat === cat.name && p.subCat === subName).length;
       if (count > 0) {
         return alert(`لا يمكن حذف القسم الفرعي (${subName}) لأنه مرتبط بـ ${count} منتج. انقل أو احذف المنتجات أولاً.`);
       }
@@ -2009,6 +2010,7 @@ body.admin-mode .admin-command-inner .admin-tool-group{display:block!important;m
     }
 
     function renderProducts(list, titleText = "جميع المنتجات") {
+      if (!adminMode && Array.isArray(list)) list = list.filter(p => p && p.orderEnabled !== false);
       const searchInput = document.getElementById('catalog-search-input');
       if (searchInput) searchInput.value = titleText.startsWith('نتائج البحث: ') ? titleText.slice('نتائج البحث: '.length) : '';
       const grid = document.getElementById('products-grid-container');
@@ -2271,7 +2273,7 @@ body.admin-mode .admin-command-inner .admin-tool-group{display:block!important;m
 
         <div class="subcat-view-grid" style="grid-column:1/-1">
           ${subCats.map(sub => {
-            const count = products.filter(p =>
+            const count = visibleProducts(products).filter(p =>
               normalizeCategoryName(p.mainCat) === normalizeCategoryName(mainCatName) &&
               normalizeCategoryName(p.subCat) === normalizeCategoryName(sub)
             ).length;
