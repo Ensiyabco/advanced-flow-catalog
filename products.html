@@ -1437,7 +1437,6 @@ body.admin-mode .admin-command-inner .admin-tool-group{display:block!important;m
       <div class="form-group">
         <label>اسم المنتج</label>
         <input type="text" id="prod-name-input">
-<label style="margin-top:10px"><input type="checkbox" id="prod-order-enabled" style="width:auto"> السماح بطلب هذا المنتج</label>
 <fieldset id="prod-flash-box" style="margin-top:12px;border:2px dashed #f59e0b;border-radius:12px;padding:10px 12px;background:#fffbeb">
   <legend style="font-weight:800;color:#b45309;padding:0 6px">⚡ إعلان فلاش للزبائن</legend>
   <label for="prod-flash-type" style="font-size:13px">يظهر للزبون أول ما يفتح الموقع</label>
@@ -1502,7 +1501,8 @@ body.admin-mode .admin-command-inner .admin-tool-group{display:block!important;m
       </div>
       <div id="modal-images-preview" style="display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 15px;"></div>
       
-      <div style="display: flex; gap: 10px; justify-content: flex-end;">
+      <div style="display: flex; gap: 10px; justify-content: flex-end; align-items: center; flex-wrap: wrap;">
+        <label style="display:flex;align-items:center;gap:6px;margin:0 auto 0 0;padding:8px 12px;border-radius:999px;background:#f0fdf4;border:1px solid #86efac;font-weight:700;cursor:pointer"><input type="checkbox" id="prod-order-enabled" style="width:18px;height:18px;margin:0"> السماح بطلب هذا المنتج</label>
         <button onclick="closeModal('product-modal')" style="padding: 8px 15px; border: none; background: #cbd5e0; border-radius: 4px; cursor: pointer;">إلغاء</button>
         <button onclick="saveProduct()" style="padding: 8px 15px; border: none; background: var(--secondary-color); color: white; border-radius: 4px; cursor: pointer;">حفظ</button>
       </div>
