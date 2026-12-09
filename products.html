@@ -1438,6 +1438,26 @@ body.admin-mode .admin-command-inner .admin-tool-group{display:block!important;m
         <label>اسم المنتج</label>
         <input type="text" id="prod-name-input">
 <label style="margin-top:10px"><input type="checkbox" id="prod-order-enabled" style="width:auto"> السماح بطلب هذا المنتج</label>
+<fieldset id="prod-flash-box" style="margin-top:12px;border:2px dashed #f59e0b;border-radius:12px;padding:10px 12px;background:#fffbeb">
+  <legend style="font-weight:800;color:#b45309;padding:0 6px">⚡ إعلان فلاش للزبائن</legend>
+  <label for="prod-flash-type" style="font-size:13px">يظهر للزبون أول ما يفتح الموقع</label>
+  <select id="prod-flash-type">
+    <option value="">بدون إعلان</option>
+    <option value="new">🆕 منتج جديد</option>
+    <option value="back">🔄 توفّر من جديد (بعد انقطاع)</option>
+    <option value="stock">📦 وصلت كمية جديدة</option>
+    <option value="offer">🔥 عليه عرض</option>
+  </select>
+  <label for="prod-flash-text" style="font-size:13px;margin-top:6px">نص قصير (اختياري) — مثل: خصم 20% أو اشترِ 10 واحصل على 1</label>
+  <input type="text" id="prod-flash-text" maxlength="60" autocomplete="off" placeholder="اختياري">
+  <label for="prod-flash-days" style="font-size:13px;margin-top:6px">مدة ظهور الإعلان</label>
+  <select id="prod-flash-days">
+    <option value="3">3 أيام</option>
+    <option value="7" selected>أسبوع</option>
+    <option value="14">أسبوعين</option>
+    <option value="30">شهر</option>
+  </select>
+</fieldset>
       </div>
       <div class="form-group">
         <label for="prod-code-input">الكود</label>
@@ -2078,7 +2098,8 @@ body.admin-mode .admin-command-inner .admin-tool-group{display:block!important;m
             <button class="action-icon-btn" style="background:#2b6cb0; color:white;" onclick="editProduct(${p.id})">✏️</button>
             <button class="action-icon-btn" style="background:#e53e3e; color:white;" onclick="deleteProduct(${p.id})">🗑️</button>
           </div>
-          <div class="product-img-box" id="main-img-box-${p.id}" onclick="openProductSheet(${p.id})">
+          <div class="product-img-box" id="main-img-box-${p.id}" onclick="openProductSheet(${p.id})" style="position:relative">
+            ${flashRibbonHtml(p)}
             <img loading="lazy" decoding="async" id="main-product-img-${p.id}" src="${mainImg}" alt="${escapeHtml(p.name)}"
                onerror="this.onerror=null;this.src=placeholderImg;">
           </div>
@@ -2363,6 +2384,36 @@ body.admin-mode .admin-command-inner .admin-tool-group{display:block!important;m
       setTimeout(() => document.querySelector('.products-content')?.scrollIntoView({behavior:'smooth', block:'start'}), 60);
     }
 
+    // ===== إعلان الفلاش (جديد / توفر / كمية / عرض) =====
+    function flashIsActive(p) {
+      const f = p && p.flash;
+      if (!f || !f.type || !f.at || p.orderEnabled === false) return false;
+      const end = new Date(f.at).getTime() + (Number(f.days) || 7) * 86400000;
+      return end > Date.now();
+    }
+    function flashRibbonHtml(p) {
+      if (!flashIsActive(p)) return '';
+      const t = ({ new: {icon:'🆕', label:'منتج جديد', color:'#16a34a'}, back: {icon:'🔄', label:'توفّر من جديد', color:'#2563eb'}, stock: {icon:'📦', label:'وصلت كمية جديدة', color:'#0d9488'}, offer: {icon:'🔥', label:'عرض خاص', color:'#dc2626'} })[p.flash.type];
+      if (!t) return '';
+      const label = p.flash.type === 'offer' && p.flash.text ? p.flash.text : t.label;
+      return `<span class="ef-ribbon" style="background:${t.color}">${t.icon} ${escapeHtml(label)}</span>`;
+    }
+    function fillFlashFields(p) {
+      const active = flashIsActive(p);
+      document.getElementById('prod-flash-type').value = active ? p.flash.type : '';
+      document.getElementById('prod-flash-text').value = active ? (p.flash.text || '') : '';
+      document.getElementById('prod-flash-days').value = String(active ? (p.flash.days || 7) : 7);
+    }
+    // يرجّع الإعلان الجديد: لو ما تغيّر النوع أو النص نحافظ على تاريخه الأصلي
+    function readFlashFields(old) {
+      const type = document.getElementById('prod-flash-type').value;
+      if (!type) return null;
+      const text = document.getElementById('prod-flash-text').value.trim().slice(0, 60);
+      const days = Number(document.getElementById('prod-flash-days').value) || 7;
+      const same = old && old.type === type && (old.text || '') === text && flashIsActive({flash: old});
+      return { type, text, days, at: same ? old.at : new Date().toISOString() };
+    }
+
     function quickUpdateStock(prodId) {
       if (!adminMode) return;
       const prod = products.find(p => p.id === prodId);
@@ -2371,7 +2422,11 @@ body.admin-mode .admin-command-inner .admin-tool-group{display:block!important;m
       if (newStock !== null) {
         const parsed = EnsiyabNumbers.integer(newStock);
         if (!isNaN(parsed) && parsed >= 0) {
+          const hadNone = !(Number(prod.stockQty) > 0);
           prod.stockQty = parsed;
+          if (parsed > 0 && !flashIsActive(prod) && confirm(hadNone ? 'تبي تعلن للزبائن إن المنتج «' + prod.name + '» توفّر من جديد؟' : 'تبي تعلن للزبائن إن وصلت كمية جديدة من «' + prod.name + '»؟')) {
+            prod.flash = { type: hadNone ? 'back' : 'stock', text: '', days: 7, at: new Date().toISOString() };
+          }
           saveProductsData();
           const title = document.getElementById('current-view-title')?.innerText || 'جميع المنتجات';
           renderProducts(getCurrentVisibleProducts(), title);
@@ -2412,6 +2467,8 @@ body.admin-mode .admin-command-inner .admin-tool-group{display:block!important;m
       document.getElementById('prod-name-input').value = "";
       document.getElementById('prod-code-input').value = "";
       document.getElementById("prod-order-enabled").checked = true;
+      fillFlashFields(null);
+      document.getElementById('prod-flash-type').value = 'new';
       document.getElementById('prod-unit-input').value = "حبة";
       document.getElementById('prod-box-input').value = "";
       document.getElementById('prod-stock-input').value = "";
@@ -2667,6 +2724,11 @@ const uploadSourceFiles = new Map();
       document.getElementById('prod-name-input').value = prod.name;
       document.getElementById('prod-code-input').value = prod.salesCode || '';
       document.getElementById('prod-order-enabled').checked = prod.orderEnabled !== false;
+      fillFlashFields(prod);
+      document.getElementById('prod-order-enabled').onchange = e => {
+        // رجّع المنتج للطلب بعد إيقاف؟ نقترح إعلان «توفّر من جديد»
+        if (e.target.checked && prod.orderEnabled === false && !document.getElementById('prod-flash-type').value) document.getElementById('prod-flash-type').value = 'back';
+      };
       document.getElementById('prod-files-input').value = '';
       
       const mainSelect = document.getElementById('prod-main-cat-select');
@@ -2801,7 +2863,8 @@ const uploadSourceFiles = new Map();
           boxQty: boxQty,
           stockQty: stockQty,
           orderEnabled: document.getElementById('prod-order-enabled').checked,
-          images: storedImages
+          images: storedImages,
+          ...(readFlashFields(null) ? { flash: readFlashFields(null) } : {})
         });
       } else {
         const prod = nextProducts.find(p => String(p.id) === editId);
@@ -2814,6 +2877,8 @@ const uploadSourceFiles = new Map();
           if (prod.itemNumber) prod.sourceName = name.endsWith(' — ' + prod.itemNumber) ? name.slice(0, -(' — ' + prod.itemNumber).length) : name;
           prod.salesCode = salesCode;
           prod.orderEnabled = document.getElementById('prod-order-enabled').checked;
+          const nextFlash = readFlashFields(prod.flash);
+          if (nextFlash) prod.flash = nextFlash; else delete prod.flash;
           prod.mainCat = mainCat || duplicate?.mainCat || '';
           prod.subCat = subCat || duplicate?.subCat || '';
           prod.unit = unit || duplicate?.unit || 'حبة';
@@ -4405,6 +4470,7 @@ window.CatalogImportHost = {
 <link rel="stylesheet" href="assets/product-sheet.css?v=20261111c">
 <script src="assets/product-sheet.js?v=20261111c"></script>
 <script defer src="assets/customer-support.js?v=20261017"></script>
+<script defer src="assets/flash-news.js?v=20261209"></script>
 <link rel="stylesheet" href="assets/brand.css?v=20261111">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js" defer></script>
 <script src="assets/motion.js?v=20261111" defer></script>
