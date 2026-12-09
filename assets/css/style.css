@@ -197,3 +197,8 @@ img, video, iframe { max-width:100%; }
   .cat-card,.product-card { width:100%; min-width:0; }
   .footer { width:100%; margin-top:2.5rem; }
 }
+
+/* SEO 2026-12-09: header brand title (was h1) and page h1 in hero */
+.logo-area .logo-title { display:block; font-size: 1.3rem; color: var(--primary-color); font-weight: 700; line-height: 1.2; }
+.hero h1 { font-size: 2.2rem; font-weight: 700; margin-bottom: 0.8rem; color: #fff !important; }
+@media (max-width: 768px) { .logo-area .logo-title { font-size:1.15rem; white-space:normal; } .hero h1 { font-size:1.8rem; } }
