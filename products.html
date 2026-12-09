@@ -11,6 +11,8 @@
   <link rel="stylesheet" href="catalog-import.css?v=1">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://gexufsqafnswqesqdoqu.supabase.co" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
   <title>الأنسياب المتقدم | كتالوج المنتجات والأقسام</title>
   <meta name="description" content="تصفح كتالوج الأنسياب المتقدم لعملاء الجملة: مواقد الغاز، الدفايات، ليات ومنظمات الغاز، وأدوات الرحلات والكشتات. اختر المنتجات والكميات وأرسل طلبك.">
@@ -1290,7 +1292,7 @@ body.admin-mode .admin-command-inner .admin-tool-group{display:block!important;m
 
 <div class="ensiyabco-watermark" aria-hidden="true">
   <div class="ensiyabco-watermark-inner">
-    <img src="assets/images/ensiyabco-watermark.webp" alt="">
+    <img src="assets/images/ensiyabco-watermark.webp" alt="" loading="lazy" decoding="async" fetchpriority="low">
     <div class="ensiyabco-watermark-name">الأنسياب المتقدم</div>
     <div class="ensiyabco-watermark-desc">أدوات ولوازم الغاز والرحلات والكشتات</div>
     <div class="ensiyabco-watermark-en">ENSIYABCO · ADVANCED FLOW</div>
@@ -4364,8 +4366,20 @@ window.CatalogImportHost = {
   }
 };
 </script>
-<script src="catalog-import-core.js?v=20261016"></script>
-<script src="catalog-import-ui.js?v=20261016"></script>
+<script>
+// أدوات استيراد الأصناف للمشرف فقط: تنحمّل أول ما يضغط المشرف «استيراد الأصناف»، مو مع كل زائر.
+(() => {
+  const load = src => new Promise((ok, fail) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = fail; document.body.appendChild(s); });
+  let loading = null;
+  window.openCatalogImport = function () {
+    if (!window.CatalogImportHost?.isAdmin?.()) return;
+    const stub = window.openCatalogImport;
+    loading = loading || load('catalog-import-core.js?v=20261016').then(() => load('catalog-import-ui.js?v=20261016'));
+    loading.then(() => { if (window.openCatalogImport !== stub) window.openCatalogImport(); })
+      .catch(() => { loading = null; alert('تعذر تحميل أداة الاستيراد، تأكد من الاتصال وحاول مرة ثانية.'); });
+  };
+})();
+</script>
 <script>
 (() => {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('service-worker.js').catch(() => {});
