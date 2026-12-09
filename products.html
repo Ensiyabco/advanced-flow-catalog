@@ -2044,7 +2044,15 @@ body.admin-mode .admin-command-inner .admin-tool-group{display:block!important;m
       }
     }
 
-    function renderProducts(list, titleText = "جميع المنتجات") {
+    // بعد أي تعديل من المشرف: نعيد رسم نفس العرض بنفس عدد الأصناف الظاهرة ونرجع لنفس مكان الصفحة
+    function rerenderCurrentView(list, titleText) {
+      const y = window.scrollY;
+      renderProducts(list, titleText, { keepShown: renderProducts.shownCount || 0 });
+      window.scrollTo({ top: y, behavior: 'instant' });
+      requestAnimationFrame(() => window.scrollTo({ top: y, behavior: 'instant' }));
+    }
+
+    function renderProducts(list, titleText = "جميع المنتجات", opts = {}) {
       if (!adminMode && Array.isArray(list)) list = list.filter(p => p && p.orderEnabled !== false);
       const searchInput = document.getElementById('catalog-search-input');
       if (searchInput) searchInput.value = titleText.startsWith('نتائج البحث: ') ? titleText.slice('نتائج البحث: '.length) : '';
@@ -2145,6 +2153,7 @@ body.admin-mode .admin-command-inner .admin-tool-group{display:block!important;m
         attachCatalogCrop(card.querySelector(`#main-product-img-${p.id}`), p, mainImg);
         });
         shown+=batch.length;
+        renderProducts.shownCount = shown;
         if(shown<list.length) {
           more.textContent='عرض المزيد ('+(list.length-shown)+' متبقي)';
           grid.appendChild(moreWrap);
@@ -2152,6 +2161,7 @@ body.admin-mode .admin-command-inner .admin-tool-group{display:block!important;m
       }
       more.addEventListener('click',appendNext);
       appendNext();
+      while (opts.keepShown && shown < opts.keepShown && shown < list.length) appendNext();
     }
 
     function buildCategoryAccordion() {
@@ -2429,7 +2439,7 @@ body.admin-mode .admin-command-inner .admin-tool-group{display:block!important;m
           }
           saveProductsData();
           const title = document.getElementById('current-view-title')?.innerText || 'جميع المنتجات';
-          renderProducts(getCurrentVisibleProducts(), title);
+          rerenderCurrentView(getCurrentVisibleProducts(), title);
         } else {
           alert("الرجاء إدخال رقم صحيح لعدد المخزن.");
         }
@@ -2913,7 +2923,7 @@ const uploadSourceFiles = new Map();
         controls.forEach((control, index) => { control.disabled = priorDisabled[index]; });
       }
       if (saved) {
-        renderProducts(getCurrentVisibleProducts(), returnViewTitle);
+        rerenderCurrentView(getCurrentVisibleProducts(), returnViewTitle);
         if (editId === '-1') {
           // Reuse the wrapped opener to reset image jobs and OCR for the next product.
           window.openProductModal();
@@ -2939,7 +2949,7 @@ const uploadSourceFiles = new Map();
         const nextProducts = products.filter(p => p.id !== id);
         products = await persistProductList(nextProducts);
         cacheConfirmedProducts();
-        renderProducts(getCurrentVisibleProducts(), document.getElementById('current-view-title')?.innerText || 'جميع المنتجات');
+        rerenderCurrentView(getCurrentVisibleProducts(), document.getElementById('current-view-title')?.innerText || 'جميع المنتجات');
         alert('تم حذف المنتج من Supabase.');
       } catch (error) {
         alert('لم يُحذف المنتج: ' + (error.message || error));
@@ -3641,7 +3651,7 @@ window.openProductImageStudio = async function(productId) {
       const next=products.map(item=>String(item.id)!==String(productId)?item:{...item,imagePresentation:{source:sourceUrl,crop}});
       const confirmed=await persistProductList(next);
       products=confirmed;cacheConfirmedProducts();
-      renderProducts(getCurrentVisibleProducts(),document.getElementById('current-view-title')?.innerText || 'جميع المنتجات');
+      rerenderCurrentView(getCurrentVisibleProducts(),document.getElementById('current-view-title')?.innerText || 'جميع المنتجات');
       status.textContent='تم حفظ طريقة العرض. الصورة الكاملة تظهر عند الضغط على المنتج.';
     } catch(error) {status.textContent='لم تُحفظ طريقة العرض. '+(error.message || 'تحقق من الاتصال وأعد المحاولة.');}
     finally {saving=false;productSavePending=false;root.querySelectorAll('button,select,input').forEach(el=>el.disabled=false);save.disabled=!validCatalogCrop(bounds());}
@@ -3667,7 +3677,7 @@ window.openProductImageStudio = async function(productId) {
       if (button) { button.disabled = false; button.textContent = originalLabel; }
       if (!saved) { alert("تعذر حفظ استرجاع الصور. تحقق من الاتصال وأعد المحاولة."); return; }
       products = nextProducts;
-      renderProducts(getCurrentVisibleProducts(), document.getElementById("current-view-title")?.innerText || "جميع المنتجات");
+      rerenderCurrentView(getCurrentVisibleProducts(), document.getElementById("current-view-title")?.innerText || "جميع المنتجات");
       alert("تم استرجاع الصور الأصلية. القوالب المركبة لن تظهر في الكتالوج.");
     };
 
@@ -3776,7 +3786,7 @@ window.openProductImageStudio = async function(productId) {
       if (button) { button.disabled = false; button.textContent = originalLabel; }
       if (!saved) { alert("تم إنشاء القوالب لكن لم يحفظ الموقع الروابط. أعد المحاولة."); return; }
       products = nextProducts;
-      renderProducts(getCurrentVisibleProducts(), document.getElementById("current-view-title")?.innerText || "جميع المنتجات");
+      rerenderCurrentView(getCurrentVisibleProducts(), document.getElementById("current-view-title")?.innerText || "جميع المنتجات");
       alert("تم إنشاء " + targets.length + " قالبًا احترافيًا مع الاحتفاظ بالصور الأصلية.");
     };
 
