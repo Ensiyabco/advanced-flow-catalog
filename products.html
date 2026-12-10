@@ -759,6 +759,20 @@ body.ensiyab-bottom-navigation.has-order-bar #products-back-to-top{bottom:calc(v
 body.has-order-bar #ensiyab-support{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
 body.ensiyab-bottom-navigation.has-order-bar #ensiyab-support{bottom:calc(var(--ensiyab-bottom-nav-height,96px) + 82px)}
 body.has-order-bar #products-back-to-top{left:auto !important;right:16px}
+.product-share-icon{position:absolute;bottom:8px;left:8px;z-index:3;width:36px;height:36px;border-radius:50%;border:1px solid #b9d2e8;background:#ffffffe6;color:#173b63;font:700 18px Arial,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.product-share-icon:focus-visible{outline:3px solid #2b6cb0;outline-offset:2px}
+#products-grid-container .product-title{min-height:0 !important;margin:10px 0 6px !important}
+#cart-modal .cart-entry-v2{display:block;padding:8px 0;border-top:1px dashed #d6e2ee}
+#cart-modal .cart-entry-v2 .order-units{margin-bottom:8px}
+#cart-modal .cart-entry-row{display:flex;gap:8px;align-items:center}
+#cart-modal .cart-entry-row .order-stepper{flex:1;margin:0}
+#cart-modal .cart-entry-row .order-stepper{min-width:0}
+#cart-modal .cart-entry-row .order-stepper input{width:0 !important;flex:1 1 0;min-width:0 !important;box-sizing:border-box}
+#cart-modal .cart-entry-row .order-step-btn{flex:0 0 42px}
+#cart-modal .order-cart-remove{flex:0 0 auto}
+#cart-modal .modal-content{box-sizing:border-box;max-width:100%}
+body:has(#cart-modal[style*="flex"]) #order-bar{display:none !important}
+#cart-modal .order-cart-remove{min-height:42px;padding:0 12px;border:0;border-radius:8px;background:#fee2e2;color:#b91c1c;font:700 14px inherit;font-family:inherit;cursor:pointer}
 #products-grid-container .order-unit-btn{min-height:36px;font-size:13px}
 #products-grid-container .order-step-btn{width:36px;height:36px;flex-basis:36px;font-size:20px}
 #products-grid-container .order-stepper input{height:36px;font-size:16px}
@@ -2134,6 +2148,7 @@ body.admin-mode .admin-command-inner .admin-tool-group{display:block!important;m
           </div>
           <div class="product-img-box" id="main-img-box-${p.id}" onclick="openProductSheet(${p.id})" style="position:relative">
             ${flashRibbonHtml(p)}
+            <button class="product-share-icon" type="button" onclick="event.stopPropagation();shareProduct(${p.id},this)" aria-label="مشاركة ${escapeHtml(p.name)}" title="مشاركة المنتج">↗</button>
             <img loading="lazy" decoding="async" id="main-product-img-${p.id}" src="${mainImg}" alt="${escapeHtml(p.name)}"
                onerror="this.onerror=null;this.src=placeholderImg;">
           </div>
@@ -2168,9 +2183,7 @@ body.admin-mode .admin-command-inner .admin-tool-group{display:block!important;m
             <input type="text" inputmode="numeric" pattern="[0-9٠-٩۰-۹]*" id="qty-${p.id}" value="1" aria-label="الكمية" onfocus="this.select()">
             <button type="button" class="order-step-btn" aria-label="زِد الكمية" onclick="stepOrderQty(${p.id},1)">+</button>
           </div>
-          <button class="product-share-btn" type="button" onclick="shareProduct(${p.id},this)" aria-label="مشاركة ${escapeHtml(p.name)}">↗ مشاركة المنتج</button>
           <div class="product-order-footer">
-          <p class="product-price-notice">السعر عند الطلب</p>
           <button class="add-to-cart-btn" id="add-btn-${p.id}" ${p.orderEnabled === false ? 'disabled style="background:#718096;cursor:not-allowed"' : ''} onclick="addToCart(${p.id})">${p.orderEnabled === false ? 'الطلب موقوف مؤقتًا' : 'إضافة لقائمة الطلب 🛒'}</button>
           </div>
         `;
@@ -3068,9 +3081,13 @@ const uploadSourceFiles = new Map();
     }
 
     // 2026-12-10: easier ordering — unit buttons, +/− stepper, no popup after adding, bottom order bar.
-    function orderUnitButtons(p, defaultUnit) {
+    function orderUnitList(p, defaultUnit) {
       const units = [];
       ['حبة', defaultUnit, 'كرتون'].forEach(u => { if (u && !units.includes(u)) units.push(u); });
+      return units;
+    }
+    function orderUnitButtons(p, defaultUnit) {
+      const units = orderUnitList(p, defaultUnit);
       const box = Number(p.boxQty);
       return units.map(u => {
         const label = (u === 'كرتون' && box > 1) ? `كرتون <small>(${box})</small>` : escapeHtml(u);
@@ -3135,6 +3152,7 @@ const uploadSourceFiles = new Map();
       return Number.isNaN(quantity) ? null : quantity;
     }
 
+    window.addEventListener('load', () => { if (location.hash === '#cart') setTimeout(() => { try { openCartModal(); } catch (e) {} }, 600); });
     function openCartModal() {
       const container=document.getElementById('cart-items-container');
       container.innerHTML='';
@@ -3144,13 +3162,19 @@ const uploadSourceFiles = new Map();
         row.innerHTML='<div class="order-cart-name">'+escapeHtml(group.item.name)+'</div>'+
           group.entries.map(({item,index})=>{
             const quantity=readOrderQuantity(item.qty) ?? 1;
-            return `<div class="order-cart-unit-entry">
-              <div class="cart-quantity-summary" id="cart-quantity-summary-${index}" aria-live="polite">الكمية: <b dir="ltr">${quantity}</b> <span>${escapeHtml(item.unitType)}</span></div>
-              <div class="order-cart-controls">
-                <label class="order-cart-quantity" for="cart-qty-${index}">تعديل كمية ${escapeHtml(item.unitType)}
-                  <input id="cart-qty-${index}" class="order-cart-qty-input" type="text" inputmode="numeric" pattern="[0-9٠-٩۰-۹]*" autocomplete="off" dir="ltr" value="${quantity}" aria-label="كمية ${escapeHtml(group.item.name)} ${escapeHtml(item.unitType)}" onchange="updateCartItemQty(${index},this.value,this)">
-                </label>
-                <button class="order-cart-remove" type="button" aria-label="حذف كمية ${escapeHtml(item.unitType)} من ${escapeHtml(item.name)}" onclick="removeCartItem(${index})">حذف</button>
+            const prod = products.find(x => String(x.id) === String(item.id));
+            const units = prod ? orderUnitList(prod, prod.unit || 'حبة') : [item.unitType];
+            if (!units.includes(item.unitType)) units.unshift(item.unitType);
+            const unitBtns = units.map(u => `<button type="button" class="order-unit-btn${u === item.unitType ? ' is-on' : ''}" aria-pressed="${u === item.unitType}" onclick="changeCartItemUnit(${index}, '${escapeHtml(u)}')">${escapeHtml(u)}</button>`).join('');
+            return `<div class="cart-entry-v2">
+              <div class="order-units">${unitBtns}</div>
+              <div class="cart-entry-row">
+                <div class="order-stepper">
+                  <button type="button" class="order-step-btn" aria-label="نقّص" onclick="stepCartQty(${index},-1)">−</button>
+                  <input id="cart-qty-${index}" type="text" inputmode="numeric" pattern="[0-9٠-٩۰-۹]*" autocomplete="off" dir="ltr" value="${quantity}" aria-label="كمية ${escapeHtml(group.item.name)} ${escapeHtml(item.unitType)}" onfocus="this.select()" onchange="updateCartItemQty(${index},this.value,this)">
+                  <button type="button" class="order-step-btn" aria-label="زِد" onclick="stepCartQty(${index},1)">+</button>
+                </div>
+                <button class="order-cart-remove" type="button" aria-label="حذف ${escapeHtml(item.unitType)} من ${escapeHtml(item.name)}" onclick="removeCartItem(${index})">حذف</button>
               </div>
             </div>`;
           }).join('');
@@ -3175,6 +3199,18 @@ const uploadSourceFiles = new Map();
       const summary=document.getElementById('cart-quantity-summary-'+index);
       if(summary)summary.innerHTML='الكمية: <b dir="ltr">'+quantity+'</b> <span>'+escapeHtml(cart[index].unitType)+'</span>';
       return true;
+    }
+
+    function stepCartQty(index, delta) {
+      if (!cart[index]) return;
+      const next = Math.max(1, (readOrderQuantity(cart[index].qty) || 1) + delta);
+      const input = document.getElementById('cart-qty-' + index);
+      updateCartItemQty(index, String(next), input);
+    }
+    function changeCartItemUnit(index, unit) {
+      if (!cart[index] || cart[index].unitType === unit) return;
+      cart[index].unitType = unit; cart[index].unit = unit;
+      saveCart(); updateCartBadge(); openCartModal();
     }
 
     function removeCartItem(index) {

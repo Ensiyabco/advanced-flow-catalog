@@ -53,3 +53,17 @@ h2 small { color:var(--muted); font-weight:500; font-size:.85rem; }
   .sp-grid { grid-template-columns:repeat(2,1fr); }
   .sp-header { position:static; }
 }
+/* 2026-12-10 ordering box on product pages */
+.sp-order { border:1px solid var(--line); border-radius:14px; padding:.8rem; margin:1rem 0 .6rem; background:#fff; }
+.sp-order-units { display:flex; gap:.4rem; margin-bottom:.6rem; }
+.sp-unit { flex:1; min-height:44px; border:1.5px solid #cbd5e0; background:#fff; color:var(--navy); border-radius:10px; font:700 1rem 'Tajawal',sans-serif; cursor:pointer; }
+.sp-unit.is-on { background:var(--navy); border-color:var(--navy); color:#fff; }
+.sp-order-stepper { display:flex; gap:.4rem; align-items:center; margin-bottom:.6rem; }
+.sp-step { width:48px; height:48px; flex:0 0 48px; border:1.5px solid #cbd5e0; background:#f7fafc; color:var(--navy); border-radius:10px; font:700 1.5rem Arial,sans-serif; cursor:pointer; }
+.sp-order-stepper input { flex:1; min-width:0; height:48px; text-align:center; border:1.5px solid #cbd5e0; border-radius:10px; font:700 1.25rem Arial,sans-serif; direction:ltr; }
+.sp-btn-add { width:100%; border:0; cursor:pointer; background:var(--orange); color:#fff; font-size:1.05rem; }
+.sp-order-note { margin:.6rem 0 0; color:#15803d; font-weight:700; min-height:1.2em; }
+.sp-order-note a { color:var(--navy); }
+.sp-info { min-width:0; }
+.sp-order, .sp-order-stepper { min-width:0; max-width:100%; box-sizing:border-box; }
+.sp-order-stepper input { width:100%; box-sizing:border-box; }

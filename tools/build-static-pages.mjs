@@ -58,7 +58,8 @@ function layout({ title, description, canonical, ogImage, body, jsonLd, depth })
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="${up}assets/static-pages.css?v=1">
+  <link rel="stylesheet" href="${up}assets/static-pages.css?v=2">
+  <script src="${up}assets/static-order.js?v=1" defer></script>
   ${jsonLd.map(o => `<script type="application/ld+json">${JSON.stringify(o)}</script>`).join('\n  ')}
 </head>
 <body>
@@ -139,6 +140,16 @@ async function main() {
         <h1>${esc(name)}</h1>
         ${p.description ? `<p class="sp-desc">${esc(p.description)}</p>` : `<p class="sp-desc">${esc(name)} متوفر بالجملة لدى مؤسسة ${BRAND}، ضمن تشكيلة ${esc(p.subCat || p.mainCat)}. للطلب أو الاستفسار عن السعر والكمية تواصل معنا عبر واتساب.</p>`}
         <table class="sp-table"><tbody>${rows.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table>
+        <div class="sp-order" data-id="${esc(p.id)}" data-name="${esc(p.name || name)}" data-cat="${esc(p.mainCat || '')}" data-unit="${esc(p.unit || 'حبة')}" data-box="${esc(p.boxQty || '')}">
+          <div class="sp-order-units" role="group" aria-label="اختر الوحدة"></div>
+          <div class="sp-order-stepper">
+            <button type="button" class="sp-step" data-step="-1" aria-label="نقّص الكمية">−</button>
+            <input type="text" inputmode="numeric" value="1" aria-label="الكمية">
+            <button type="button" class="sp-step" data-step="1" aria-label="زِد الكمية">+</button>
+          </div>
+          <button type="button" class="sp-btn sp-btn-add">أضف لقائمة الطلب 🛒</button>
+          <p class="sp-order-note" role="status"></p>
+        </div>
         <div class="sp-actions">
           <a class="sp-btn sp-btn-wa" href="${waLink(`السلام عليكم، أبغى أستفسر عن: ${name}${code(p) ? ` (كود ${code(p)})` : ''}\n${canonical}`)}">اطلب عبر واتساب</a>
           <a class="sp-btn" href="../../products.html?product=${p.id}">افتح في الكتالوج</a>
