@@ -736,6 +736,32 @@ header{background:rgba(255,255,255,.95)!important;border-bottom:1px solid var(--
 .lightbox-backdrop-close{
   cursor: zoom-out;
 }
+
+/* 2026-12-10 easy ordering */
+.order-units{display:flex;gap:6px;margin-bottom:8px}
+.order-unit-btn{flex:1;min-height:40px;border:1.5px solid #cbd5e0;background:#fff;color:#173b63;border-radius:8px;font:700 14px inherit;font-family:inherit;cursor:pointer;padding:4px 2px}
+.order-unit-btn small{font-weight:400;font-size:11px}
+.order-unit-btn.is-on{background:#173b63;border-color:#173b63;color:#fff}
+.order-stepper{display:flex;align-items:center;gap:6px;margin-bottom:10px}
+.order-step-btn{width:42px;height:42px;flex:0 0 42px;border:1.5px solid #cbd5e0;background:#f7fafc;color:#173b63;border-radius:8px;font:700 22px Arial,sans-serif;cursor:pointer;line-height:1}
+.order-stepper input{flex:1;min-width:0;height:42px;text-align:center;border:1.5px solid #cbd5e0;border-radius:8px;font:700 18px Arial,sans-serif;direction:ltr}
+.add-to-cart-btn.is-added{background:#16a34a !important}
+#order-toast{position:fixed;left:50%;top:14px;transform:translateX(-50%) translateY(-20px);background:#173b63;color:#fff;padding:10px 18px;border-radius:10px;font-weight:700;font-size:14px;z-index:205000;opacity:0;pointer-events:none;transition:.25s;max-width:90vw;text-align:center;box-shadow:0 4px 14px #0003}
+#order-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#order-bar{position:fixed;left:8px;right:8px;bottom:8px;z-index:1250;display:none;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px 8px 8px;background:#fff;border:2px solid #25D366;border-radius:14px;box-shadow:0 -2px 14px #0002;font-weight:700;color:#173b63;font-size:14px}
+#order-bar.show{display:flex}
+#order-bar button{background:#25D366;color:#fff;border:0;border-radius:10px;padding:10px 14px;font:700 14px inherit;font-family:inherit;cursor:pointer;white-space:nowrap}
+body.ensiyab-bottom-navigation #order-bar{bottom:calc(var(--ensiyab-bottom-nav-height,96px) + 6px)}
+body.has-order-bar{padding-bottom:84px}
+body.ensiyab-bottom-navigation.has-order-bar{padding-bottom:calc(var(--ensiyab-bottom-nav-height,96px) + 80px)!important}
+body.has-order-bar #products-back-to-top{bottom:84px !important}
+body.ensiyab-bottom-navigation.has-order-bar #products-back-to-top{bottom:calc(var(--ensiyab-bottom-nav-height,96px) + 76px)!important}
+body.has-order-bar #ensiyab-support{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+body.ensiyab-bottom-navigation.has-order-bar #ensiyab-support{bottom:calc(var(--ensiyab-bottom-nav-height,96px) + 82px)}
+body.has-order-bar #products-back-to-top{left:auto !important;right:16px}
+#products-grid-container .order-unit-btn{min-height:36px;font-size:13px}
+#products-grid-container .order-step-btn{width:36px;height:36px;flex-basis:36px;font-size:20px}
+#products-grid-container .order-stepper input{height:36px;font-size:16px}
 </style>
 
 
@@ -2135,18 +2161,17 @@ body.admin-mode .admin-command-inner .admin-tool-group{display:block!important;m
             <button class="stock-update-btn" onclick="quickUpdateStock(${p.id})">تحديث المخزن 🔄</button>
           </div>
 
-          <div class="quantity-control">
-            <span style="font-size:12px; font-weight:700;">الطلبية:</span>
-            <input type="text" inputmode="numeric" pattern="[0-9٠-٩۰-۹]*" id="qty-${p.id}" value="" min="1" placeholder="الكمية">
-            <select id="unit-type-${p.id}">
-              <option value="حبة" ${defaultUnit === 'حبة' ? 'selected' : ''}>حبة</option>
-              <option value="كرتون" ${defaultUnit === 'كرتون' ? 'selected' : ''}>كرتون</option>
-            </select>
+          <div class="order-units" role="group" aria-label="اختر الوحدة" id="units-${p.id}">${orderUnitButtons(p, defaultUnit)}</div>
+          <input type="hidden" id="unit-type-${p.id}" value="${escapeHtml(defaultUnit)}">
+          <div class="order-stepper">
+            <button type="button" class="order-step-btn" aria-label="نقّص الكمية" onclick="stepOrderQty(${p.id},-1)">−</button>
+            <input type="text" inputmode="numeric" pattern="[0-9٠-٩۰-۹]*" id="qty-${p.id}" value="1" aria-label="الكمية" onfocus="this.select()">
+            <button type="button" class="order-step-btn" aria-label="زِد الكمية" onclick="stepOrderQty(${p.id},1)">+</button>
           </div>
           <button class="product-share-btn" type="button" onclick="shareProduct(${p.id},this)" aria-label="مشاركة ${escapeHtml(p.name)}">↗ مشاركة المنتج</button>
           <div class="product-order-footer">
           <p class="product-price-notice">السعر عند الطلب</p>
-          <button class="add-to-cart-btn" ${p.orderEnabled === false ? 'disabled style="background:#718096;cursor:not-allowed"' : ''} onclick="addToCart(${p.id})">${p.orderEnabled === false ? 'الطلب موقوف مؤقتًا' : 'إضافة لقائمة الطلب 🛒'}</button>
+          <button class="add-to-cart-btn" id="add-btn-${p.id}" ${p.orderEnabled === false ? 'disabled style="background:#718096;cursor:not-allowed"' : ''} onclick="addToCart(${p.id})">${p.orderEnabled === false ? 'الطلب موقوف مؤقتًا' : 'إضافة لقائمة الطلب 🛒'}</button>
           </div>
         `;
         grid.appendChild(card);
@@ -3039,7 +3064,57 @@ const uploadSourceFiles = new Map();
       }
       saveCart();
       updateCartBadge();
-      alert(`تمت إضافة "${p.name}" (${qty} ${unitType}) إلى قائمة الطلبات بنجاح!`);
+      orderAddedFeedback(prodId, qty, unitType);
+    }
+
+    // 2026-12-10: easier ordering — unit buttons, +/− stepper, no popup after adding, bottom order bar.
+    function orderUnitButtons(p, defaultUnit) {
+      const units = [];
+      ['حبة', defaultUnit, 'كرتون'].forEach(u => { if (u && !units.includes(u)) units.push(u); });
+      const box = Number(p.boxQty);
+      return units.map(u => {
+        const label = (u === 'كرتون' && box > 1) ? `كرتون <small>(${box})</small>` : escapeHtml(u);
+        const on = u === defaultUnit;
+        return `<button type="button" class="order-unit-btn${on ? ' is-on' : ''}" aria-pressed="${on}" data-unit="${escapeHtml(u)}" onclick="pickOrderUnit(${p.id}, this)">${label}</button>`;
+      }).join('');
+    }
+    function pickOrderUnit(prodId, btn) {
+      document.querySelectorAll(`#units-${prodId} .order-unit-btn`).forEach(b => { const on = b === btn; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on)); });
+      const hidden = document.getElementById(`unit-type-${prodId}`); if (hidden) hidden.value = btn.dataset.unit;
+    }
+    function stepOrderQty(prodId, delta) {
+      const el = document.getElementById(`qty-${prodId}`); if (!el) return;
+      const current = readOrderQuantity(el.value) || 0;
+      el.value = String(Math.max(1, current + delta));
+    }
+    function orderAddedFeedback(prodId, qty, unitType) {
+      const qtyEl = document.getElementById(`qty-${prodId}`); if (qtyEl) qtyEl.value = '1';
+      const btn = document.getElementById(`add-btn-${prodId}`);
+      if (btn) {
+        clearTimeout(btn._doneTimer);
+        if (!btn.dataset.label) btn.dataset.label = btn.innerHTML;
+        btn.classList.add('is-added'); btn.innerHTML = `✓ انضاف ${qty} ${escapeHtml(unitType)}`;
+        btn._doneTimer = setTimeout(() => { btn.classList.remove('is-added'); btn.innerHTML = btn.dataset.label; }, 1800);
+      }
+      showOrderToast(`انضاف ${qty} ${unitType} لقائمة الطلب`);
+    }
+    function showOrderToast(text) {
+      let t = document.getElementById('order-toast');
+      if (!t) { t = document.createElement('div'); t.id = 'order-toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+      t.textContent = text; t.classList.add('show');
+      clearTimeout(t._timer); t._timer = setTimeout(() => t.classList.remove('show'), 1800);
+    }
+    function updateOrderBar() {
+      let bar = document.getElementById('order-bar');
+      if (!bar) {
+        bar = document.createElement('div'); bar.id = 'order-bar';
+        bar.innerHTML = '<span id="order-bar-text"></span><button type="button" onclick="openCartModal()">عرض الطلب وإرساله 💬</button>';
+        document.body.appendChild(bar);
+      }
+      const count = cart.length;
+      bar.classList.toggle('show', count > 0);
+      document.body.classList.toggle('has-order-bar', count > 0);
+      document.getElementById('order-bar-text').textContent = `🛒 في قائمة الطلب: ${count} ${count === 1 ? 'صنف' : (count === 2 ? 'صنفين' : 'أصناف')}`;
     }
 
     function saveCart() {
@@ -3052,6 +3127,7 @@ const uploadSourceFiles = new Map();
       document.querySelectorAll('#cart-count, .cart-count-mirror').forEach(badge => {
         badge.textContent = String(totalQty);
       });
+      try { updateOrderBar(); } catch (e) {}
     }
 
     function readOrderQuantity(value) {
