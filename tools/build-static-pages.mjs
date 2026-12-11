@@ -144,7 +144,7 @@ async function main() {
         <h1>${esc(name)}</h1>
         ${p.description ? `<p class="sp-desc">${esc(p.description)}</p>` : `<p class="sp-desc">${esc(name)} متوفر بالجملة لدى مؤسسة ${BRAND}، ضمن تشكيلة ${esc(p.subCat || p.mainCat)}. للطلب أو الاستفسار عن السعر والكمية تواصل معنا عبر واتساب.</p>`}
         <table class="sp-table"><tbody>${rows.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table>
-        <div class="sp-order" data-id="${esc(p.id)}" data-name="${esc(p.name || name)}" data-cat="${esc(p.mainCat || '')}" data-unit="${esc(p.orderUnit || p.unit || 'حبة')}" data-box="${esc(p.boxQty || '')}">
+        <div class="sp-order" data-id="${esc(p.id)}" data-name="${esc(p.name || name)}" data-cat="${esc(p.mainCat || '')}" data-unit="${esc(p.orderUnit || p.unit || 'حبة')}" data-box="${esc(p.boxQty || '')}" data-units="${esc((p.orderUnits || []).join(','))}">
           <div class="sp-order-units" role="group" aria-label="اختر الوحدة"></div>
           <div class="sp-order-stepper">
             <button type="button" class="sp-step" data-step="-1" aria-label="نقّص الكمية">−</button>

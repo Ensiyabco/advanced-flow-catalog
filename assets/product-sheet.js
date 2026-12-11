@@ -75,7 +75,7 @@
           <button data-act="dec" aria-label="إنقاص">−</button>
         </div>
         <select class="ps-unit" aria-label="الوحدة">
-          ${(unit === 'لفة' ? ['لفة'] : ['حبة', unit, 'كرتون'].filter((u, i, a) => u && a.indexOf(u) === i))
+          ${(Array.isArray(p.orderUnits) && p.orderUnits.length ? p.orderUnits : unit === 'لفة' ? ['لفة'] : ['حبة', unit, 'كرتون'].filter((u, i, a) => u && a.indexOf(u) === i))
             .map(u => `<option value="${esc(u)}" ${u === (p.orderUnit || unit) ? 'selected' : ''}>${esc(u)}${u === 'كرتون' && Number(p.boxQty) > 1 ? ` (${esc(p.boxQty)})` : ''}</option>`).join('')}
         </select>
         <button class="ps-add" data-act="add" ${off ? 'disabled' : ''}>${off ? 'الطلب موقوف مؤقتًا' : 'أضف للطلب +'}</button>
