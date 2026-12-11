@@ -1525,6 +1525,21 @@ body.admin-mode .admin-command-inner .admin-tool-group{display:block!important;m
         <label>شد الكرتون / التعبئة (الكمية داخل الكرتون أو العلبة)</label>
         <input type="text" id="prod-box-input" value="" inputmode="numeric" autocomplete="off" placeholder="أدخل شد الكرتون مثل 50 أو ٥٠">
       </div>
+      <!-- 2026-12-11: وحدات الطلب للزبون والوصف — يتحكم فيها المشرف -->
+      <div class="form-group" id="prod-order-units-group">
+        <label>وحدات الطلب اللي تطلع للزبون</label>
+        <div id="prod-order-units" style="display:flex;flex-wrap:wrap;gap:8px">
+        </div>
+        <small style="color:#64748b">علّم الوحدات اللي يقدر الزبون يطلب فيها هذا المنتج.</small>
+      </div>
+      <div class="form-group">
+        <label>الوحدة المختارة تلقائياً للزبون</label>
+        <select id="prod-order-unit"></select>
+      </div>
+      <div class="form-group">
+        <label>وصف المنتج (يظهر للزبون وفي قوقل)</label>
+        <textarea id="prod-desc-input" rows="5" style="width:100%;font:inherit;padding:10px;border-radius:10px;border:1px solid #cbd5e1;resize:vertical" placeholder="مثال: صناعة إيطالية، مناسب للشوايات والمطاعم... (سطر «تنبيه:» يطلع في سطر لحاله)"></textarea>
+      </div>
       <div class="form-group">
         <label>كمية المخزن المتاحة</label>
         <input type="text" inputmode="numeric" pattern="[0-9٠-٩۰-۹]*" id="prod-stock-input" value="" min="0" placeholder="أدخل كمية المخزون">
@@ -2520,6 +2535,8 @@ body.admin-mode .admin-command-inner .admin-tool-group{display:block!important;m
       document.getElementById('prod-flash-type').value = 'new';
       document.getElementById('prod-unit-input').value = "حبة";
       document.getElementById('prod-box-input').value = "";
+      document.getElementById('prod-desc-input').value = "";
+      fillOrderUnitFields(null);
       document.getElementById('prod-stock-input').value = "";
       document.getElementById('prod-files-input').value = "";
       document.getElementById('modal-images-preview').innerHTML = "";
@@ -2797,7 +2814,9 @@ const uploadSourceFiles = new Map();
       unitSelect.value = prod.unit || 'حبة';
       document.getElementById('prod-box-input').disabled = false;
       document.getElementById('prod-box-input').readOnly = false;
-      document.getElementById('prod-box-input').value = prod.boxQty ?? 1;
+      document.getElementById('prod-box-input').value = prod.boxQty ?? (prod.unit === 'لفة' ? '' : 1);
+      document.getElementById('prod-desc-input').value = prod.description || '';
+      fillOrderUnitFields(prod);
       document.getElementById('prod-stock-input').value = prod.stockQty !== undefined && prod.stockQty !== null ? prod.stockQty : '';
       
       modalImagesBase64 = prod.images ? prod.images.map(productImageUrl) : [];
@@ -2876,10 +2895,11 @@ const uploadSourceFiles = new Map();
       const unit = document.getElementById('prod-unit-input').value || 'حبة';
       const boxRaw = document.getElementById('prod-box-input').value.trim();
       const stockRaw = document.getElementById('prod-stock-input').value.trim();
-      if (boxRaw === '') return alert("الرجاء إدخال شد الكرتون / التعبئة.");
-      const boxQty = parsePackQuantity(boxRaw);
+      if (boxRaw === '' && unit !== 'لفة') return alert("الرجاء إدخال شد الكرتون / التعبئة.");
+      if (!checkedOrderUnits().length) return alert("اختر وحدة طلب واحدة على الأقل للزبون.");
+      const boxQty = boxRaw === '' ? null : parsePackQuantity(boxRaw);
       const stockQty = stockRaw === '' ? null : EnsiyabNumbers.integer(stockRaw);
-      if (!Number.isInteger(boxQty) || boxQty < 0) return alert("شد الكرتون يجب أن يكون رقمًا صحيحًا غير سالب.");
+      if (boxQty !== null && (!Number.isInteger(boxQty) || boxQty < 0)) return alert("شد الكرتون يجب أن يكون رقمًا صحيحًا غير سالب.");
       if (stockRaw !== '' && (!Number.isInteger(stockQty) || stockQty < 0)) return alert("كمية المخزون يجب أن تكون فارغة أو صفرًا أو رقمًا صحيحًا موجبًا.");
       
       if (!name) return alert("الرجاء إدخال اسم المنتج!");
@@ -2915,6 +2935,8 @@ const uploadSourceFiles = new Map();
           images: storedImages,
           ...(readFlashFields(null) ? { flash: readFlashFields(null) } : {})
         });
+        applyOrderUnitFields(nextProducts[nextProducts.length - 1], unit);
+        if (boxQty === null) delete nextProducts[nextProducts.length - 1].boxQty;
       } else {
         const prod = nextProducts.find(p => String(p.id) === editId);
         if (!prod) return alert('تعذر العثور على المنتج المطلوب تعديله. أغلق النافذة وأعد فتح المنتج.');
@@ -2931,7 +2953,8 @@ const uploadSourceFiles = new Map();
           prod.mainCat = mainCat || duplicate?.mainCat || '';
           prod.subCat = subCat || duplicate?.subCat || '';
           prod.unit = unit || duplicate?.unit || 'حبة';
-          prod.boxQty = boxQty;
+          if (boxQty === null) delete prod.boxQty; else prod.boxQty = boxQty;
+          applyOrderUnitFields(prod, prod.unit);
           prod.stockQty = stockQty ?? duplicate?.stockQty ?? null;
           prod.images = mergedImages;
           if (duplicate) {
@@ -3082,6 +3105,43 @@ const uploadSourceFiles = new Map();
     }
 
     // 2026-12-10: easier ordering — unit buttons, +/− stepper, no popup after adding, bottom order bar.
+    // 2026-12-11: admin controls for order units (orderUnits / orderUnit)
+    const ADMIN_UNITS = ['حبة', 'علبة', 'درزن', 'ربطة', 'لفة', 'كرتون'];
+    document.getElementById('prod-unit-input')?.addEventListener('change', () => fillOrderUnitFields(null));
+    function standardUnitList(unit) {
+      return orderUnitList({}, unit || 'حبة');
+    }
+    function fillOrderUnitFields(prod) {
+      const unit = document.getElementById('prod-unit-input').value || 'حبة';
+      const allowed = prod ? orderUnitList(prod, prod.orderUnit || prod.unit || 'حبة') : standardUnitList(unit);
+      const extra = allowed.filter(u => !ADMIN_UNITS.includes(u));
+      const wrap = document.getElementById('prod-order-units');
+      wrap.innerHTML = [...ADMIN_UNITS, ...extra].map(u =>
+        `<label style="display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;border:1px solid #cbd5e1;background:#f8fafc;font-weight:700;cursor:pointer"><input type="checkbox" class="prod-ounit" value="${escapeHtml(u)}" ${allowed.includes(u) ? 'checked' : ''} style="width:18px;height:18px;margin:0"> ${escapeHtml(u)}</label>`).join('');
+      wrap.querySelectorAll('.prod-ounit').forEach(cb => cb.onchange = () => refreshOrderUnitSelect());
+      refreshOrderUnitSelect(prod ? (prod.orderUnit || prod.unit) : unit);
+    }
+    function checkedOrderUnits() {
+      return Array.from(document.querySelectorAll('#prod-order-units .prod-ounit:checked')).map(cb => cb.value);
+    }
+    function refreshOrderUnitSelect(preferred) {
+      const sel = document.getElementById('prod-order-unit');
+      const keep = preferred || sel.value;
+      const units = checkedOrderUnits();
+      sel.innerHTML = units.map(u => `<option value="${escapeHtml(u)}">${escapeHtml(u)}</option>`).join('');
+      sel.value = units.includes(keep) ? keep : (units[0] || '');
+    }
+    function applyOrderUnitFields(prod, unit) {
+      const units = checkedOrderUnits();
+      const chosen = document.getElementById('prod-order-unit').value || units[0] || unit;
+      const std = standardUnitList(chosen);
+      delete prod.orderUnits;
+      const same = units.length === std.length && units.every(u => std.includes(u));
+      if (!same) prod.orderUnits = units;
+      if (chosen && chosen !== unit) prod.orderUnit = chosen; else delete prod.orderUnit;
+      const desc = document.getElementById('prod-desc-input').value.trim();
+      if (desc) prod.description = desc; else delete prod.description;
+    }
     function orderUnitList(p, defaultUnit) {
       // 2026-12-11: products sold by the roll (ليات) are ordered by roll only — no حبة/كرتون
       if (Array.isArray(p && p.orderUnits) && p.orderUnits.length) return p.orderUnits.slice();   // per-product allowed units, e.g. ['درزن','كرتون']
