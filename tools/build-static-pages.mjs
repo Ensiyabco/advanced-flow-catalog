@@ -128,6 +128,10 @@ async function main() {
     const canonical = `${SITE}/p/${p.id}/`;
     const related = products.filter(x => x.subCat === p.subCat && x.id !== p.id).slice(0, 8);
     const desc = `${name}${code(p) ? ` (كود ${code(p)})` : ''} من قسم ${p.subCat || p.mainCat} — بالجملة من مؤسسة ${BRAND} في جدة. السعر عند التواصل عبر واتساب.`;
+    // لو للمنتج وصف معتمد، نستخدم أول جزء منه في وصف قوقل والمشاركة
+    const metaDesc = p.description
+      ? `${String(p.description).split('\n')[0].slice(0, 150)} — ${BRAND}، جدة.`
+      : desc;
     const rows = [
       ['كود الصنف', code(p)], ['القسم', p.mainCat], ['القسم الفرعي', p.subCat],
       ['الوحدة', p.unit], ['الكمية في الكرتون', p.boxQty ? `${p.boxQty} ${p.unit || ''}`.trim() : ''], ['السعر', 'عند التواصل']
@@ -158,10 +162,10 @@ async function main() {
     </article>
     ${related.length ? `<section class="sp-related"><h2>منتجات مشابهة من ${esc(p.subCat)}</h2><ul class="sp-grid">${related.map(r => card(r, 2, withPage.has(String(r.id)))).join('')}</ul></section>` : ''}`;
     const productLd = { '@context': 'https://schema.org', '@type': 'Product', name, image: imgs, sku: code(p) || undefined,
-      gtin: undefined, category: [p.mainCat, p.subCat].filter(Boolean).join(' > '), description: desc,
+      gtin: undefined, category: [p.mainCat, p.subCat].filter(Boolean).join(' > '), description: metaDesc,
       brand: undefined, url: canonical, seller: { '@id': `${SITE}/#store` } };
     if (p.barcode) productLd.productID = p.barcode;
-    await writePage(`p/${p.id}`, layout({ title: `${name} | ${BRAND}`, description: desc, canonical, ogImage: imgs[0], depth: 2, body,
+    await writePage(`p/${p.id}`, layout({ title: `${name} | ${BRAND}`, description: metaDesc, canonical, ogImage: imgs[0], depth: 2, body,
       jsonLd: [productLd, breadcrumbLd([{ name: 'الرئيسية', url: `${SITE}/` }, { name: p.mainCat, url: `${SITE}/c/${cs}/` }, { name, url: canonical }])] }));
     urls.push(canonical);
   }
