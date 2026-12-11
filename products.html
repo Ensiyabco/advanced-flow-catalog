@@ -2133,6 +2133,7 @@ body.admin-mode .admin-command-inner .admin-tool-group{display:block!important;m
         }
         
         const defaultUnit = p.unit || 'حبة';
+        const orderUnit = p.orderUnit || defaultUnit;   // 2026-12-11: e.g. gas canisters default to كرتون
         const hasStock = p.stockQty !== undefined && p.stockQty !== null && p.stockQty !== '';
         const currentStock = hasStock ? Number(p.stockQty) : null;
         const stockLabel = hasStock ? String(currentStock) : 'غير محدد';
@@ -2176,8 +2177,8 @@ body.admin-mode .admin-command-inner .admin-tool-group{display:block!important;m
             <button class="stock-update-btn" onclick="quickUpdateStock(${p.id})">تحديث المخزن 🔄</button>
           </div>
 
-          <div class="order-units" role="group" aria-label="اختر الوحدة" id="units-${p.id}">${orderUnitButtons(p, defaultUnit)}</div>
-          <input type="hidden" id="unit-type-${p.id}" value="${escapeHtml(defaultUnit)}">
+          <div class="order-units" role="group" aria-label="اختر الوحدة" id="units-${p.id}">${orderUnitButtons(p, orderUnit)}</div>
+          <input type="hidden" id="unit-type-${p.id}" value="${escapeHtml(orderUnit)}">
           <div class="order-stepper">
             <button type="button" class="order-step-btn" aria-label="نقّص الكمية" onclick="stepOrderQty(${p.id},-1)">−</button>
             <input type="text" inputmode="numeric" pattern="[0-9٠-٩۰-۹]*" id="qty-${p.id}" value="1" aria-label="الكمية" onfocus="this.select()">
@@ -3165,7 +3166,7 @@ const uploadSourceFiles = new Map();
           group.entries.map(({item,index})=>{
             const quantity=readOrderQuantity(item.qty) ?? 1;
             const prod = products.find(x => String(x.id) === String(item.id));
-            const units = prod ? orderUnitList(prod, prod.unit || 'حبة') : [item.unitType];
+            const units = prod ? orderUnitList(prod, prod.orderUnit || prod.unit || 'حبة') : [item.unitType];
             if (!units.includes(item.unitType)) units.unshift(item.unitType);
             const unitBtns = units.map(u => `<button type="button" class="order-unit-btn${u === item.unitType ? ' is-on' : ''}" aria-pressed="${u === item.unitType}" onclick="changeCartItemUnit(${index}, '${escapeHtml(u)}')">${escapeHtml(u)}</button>`).join('');
             return `<div class="cart-entry-v2">
