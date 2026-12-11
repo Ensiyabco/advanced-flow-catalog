@@ -1540,6 +1540,19 @@ body.admin-mode .admin-command-inner .admin-tool-group{display:block!important;m
         <label>وصف المنتج (يظهر للزبون وفي قوقل)</label>
         <textarea id="prod-desc-input" rows="5" style="width:100%;font:inherit;padding:10px;border-radius:10px;border:1px solid #cbd5e1;resize:vertical" placeholder="مثال: صناعة إيطالية، مناسب للشوايات والمطاعم... (سطر «تنبيه:» يطلع في سطر لحاله)"></textarea>
       </div>
+      <!-- 2026-12-11: نص فيديو المنتج (قالب منتج واحد بالتفاصيل في أداة EMC) -->
+      <div class="form-group">
+        <label>🎬 عنوان الفيديو (اختياري)</label>
+        <input type="text" id="prod-video-title" placeholder="مثال: محول ريكا الإيطالي — لو فاضي ياخذ اسم المنتج">
+      </div>
+      <div class="form-group">
+        <label>🎬 الشارة تحت العنوان (اختياري)</label>
+        <input type="text" id="prod-video-badge" placeholder="مثال: ضغط عالي 4 بار">
+      </div>
+      <div class="form-group">
+        <label>🎬 مميزات الفيديو (كل ميزة في سطر — 3 بالكثير)</label>
+        <textarea id="prod-video-lines" rows="3" style="width:100%;font:inherit;padding:10px;border-radius:10px;border:1px solid #cbd5e1;resize:vertical" placeholder="لو فاضي، الأداة تاخذ المميزات من الوصف"></textarea>
+      </div>
       <div class="form-group">
         <label>كمية المخزن المتاحة</label>
         <input type="text" inputmode="numeric" pattern="[0-9٠-٩۰-۹]*" id="prod-stock-input" value="" min="0" placeholder="أدخل كمية المخزون">
@@ -2536,6 +2549,7 @@ body.admin-mode .admin-command-inner .admin-tool-group{display:block!important;m
       document.getElementById('prod-unit-input').value = "حبة";
       document.getElementById('prod-box-input').value = "";
       document.getElementById('prod-desc-input').value = "";
+      ['prod-video-title', 'prod-video-badge', 'prod-video-lines'].forEach(id => document.getElementById(id).value = '');
       fillOrderUnitFields(null);
       document.getElementById('prod-stock-input').value = "";
       document.getElementById('prod-files-input').value = "";
@@ -2816,6 +2830,9 @@ const uploadSourceFiles = new Map();
       document.getElementById('prod-box-input').readOnly = false;
       document.getElementById('prod-box-input').value = prod.boxQty ?? (prod.unit === 'لفة' ? '' : 1);
       document.getElementById('prod-desc-input').value = prod.description || '';
+      document.getElementById('prod-video-title').value = prod.videoTitle || '';
+      document.getElementById('prod-video-badge').value = prod.videoBadge || '';
+      document.getElementById('prod-video-lines').value = (Array.isArray(prod.videoLines) ? prod.videoLines : []).join('\n');
       fillOrderUnitFields(prod);
       document.getElementById('prod-stock-input').value = prod.stockQty !== undefined && prod.stockQty !== null ? prod.stockQty : '';
       
@@ -3141,6 +3158,12 @@ const uploadSourceFiles = new Map();
       if (chosen && chosen !== unit) prod.orderUnit = chosen; else delete prod.orderUnit;
       const desc = document.getElementById('prod-desc-input').value.trim();
       if (desc) prod.description = desc; else delete prod.description;
+      const vt = document.getElementById('prod-video-title').value.trim();
+      const vb = document.getElementById('prod-video-badge').value.trim();
+      const vl = document.getElementById('prod-video-lines').value.split('\n').map(x => x.trim()).filter(Boolean).slice(0, 3);
+      if (vt) prod.videoTitle = vt; else delete prod.videoTitle;
+      if (vb) prod.videoBadge = vb; else delete prod.videoBadge;
+      if (vl.length) prod.videoLines = vl; else delete prod.videoLines;
     }
     function orderUnitList(p, defaultUnit) {
       // 2026-12-11: products sold by the roll (ليات) are ordered by roll only — no حبة/كرتون
