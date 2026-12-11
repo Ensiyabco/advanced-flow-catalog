@@ -5,7 +5,8 @@
   var digits = function (v) { return String(v || '').replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }).replace(/[۰-۹]/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d); }).replace(/\D/g, ''); };
   var unit = box.dataset.unit || 'حبة', boxQty = Number(box.dataset.box) || 0;
   var units = [];
-  ['حبة', unit, 'كرتون'].forEach(function (u) { if (u && units.indexOf(u) < 0) units.push(u); });
+  if (unit === 'لفة') units.push('لفة');   // 2026-12-11: rolls are ordered by roll only
+  else ['حبة', unit, 'كرتون'].forEach(function (u) { if (u && units.indexOf(u) < 0) units.push(u); });
   var wrap = box.querySelector('.sp-order-units');
   units.forEach(function (u) {
     var b = document.createElement('button');

@@ -3082,6 +3082,8 @@ const uploadSourceFiles = new Map();
 
     // 2026-12-10: easier ordering — unit buttons, +/− stepper, no popup after adding, bottom order bar.
     function orderUnitList(p, defaultUnit) {
+      // 2026-12-11: products sold by the roll (ليات) are ordered by roll only — no حبة/كرتون
+      if (defaultUnit === 'لفة') return ['لفة'];
       const units = [];
       ['حبة', defaultUnit, 'كرتون'].forEach(u => { if (u && !units.includes(u)) units.push(u); });
       return units;
