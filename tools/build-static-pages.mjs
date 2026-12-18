@@ -163,7 +163,10 @@ async function main() {
     ${related.length ? `<section class="sp-related"><h2>منتجات مشابهة من ${esc(p.subCat)}</h2><ul class="sp-grid">${related.map(r => card(r, 2, withPage.has(String(r.id)))).join('')}</ul></section>` : ''}`;
     const productLd = { '@context': 'https://schema.org', '@type': 'Product', name, image: imgs, sku: code(p) || undefined,
       gtin: undefined, category: [p.mainCat, p.subCat].filter(Boolean).join(' > '), description: metaDesc,
-      brand: undefined, url: canonical, seller: { '@id': `${SITE}/#store` } };
+      brand: undefined, url: canonical, seller: { '@id': `${SITE}/#store` },
+      // السعر يُعطى عند التواصل (بيع جملة)، فما نكتب رقم سعر وهمي؛ نكتفي بتوفر المنتج
+      // حتى تستوفي صفحة المنتج شرط جوجل لوجود "offers" بدون سعر مضلل.
+      offers: { '@type': 'Offer', availability: 'https://schema.org/InStock', url: canonical, itemCondition: 'https://schema.org/NewCondition' } };
     if (p.barcode) productLd.productID = p.barcode;
     await writePage(`p/${p.id}`, layout({ title: `${name} | ${BRAND}`, description: metaDesc, canonical, ogImage: imgs[0], depth: 2, body,
       jsonLd: [productLd, breadcrumbLd([{ name: 'الرئيسية', url: `${SITE}/` }, { name: p.mainCat, url: `${SITE}/c/${cs}/` }, { name, url: canonical }])] }));
