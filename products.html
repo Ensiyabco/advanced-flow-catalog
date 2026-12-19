@@ -3081,8 +3081,10 @@ const uploadSourceFiles = new Map();
 
 
     function productShareUrl(productId) {
-      const url=new URL('products.html',location.href);
-      url.search='';url.hash='';url.searchParams.set('product',String(productId));return url.href;
+      // Point at the static /p/<id>/ page, not products.html — only the static
+      // page carries that product's own og:image, so link previews (WhatsApp,
+      // Telegram, etc.) show the product's photo instead of the generic logo.
+      return new URL('p/' + encodeURIComponent(String(productId)) + '/', location.href).href;
     }
     async function shareProduct(productId,button) {
       const product=visibleProducts(products).find(item=>String(item.id)===String(productId));
