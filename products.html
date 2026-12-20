@@ -3080,16 +3080,35 @@ const uploadSourceFiles = new Map();
     }
 
 
-    function productShareUrl(productId) {
-      // Point at the static /p/<id>/ page, not products.html — only the static
-      // page carries that product's own og:image, so link previews (WhatsApp,
-      // Telegram, etc.) show the product's photo instead of the generic logo.
-      return new URL('p/' + encodeURIComponent(String(productId)) + '/', location.href).href;
+    let _staticProductIdsPromise=null;
+    function staticProductIds() {
+      // المنتجات اللي ما لها صورة حقيقية أو طلبها موقوف ما تُبنى لها صفحة ثابتة؛ نتأكد من
+      // القائمة قبل المشاركة حتى ما نرسل رابط /p/<id>/ ميت (404) بلا صورة في المعاينة.
+      if (!_staticProductIdsPromise) {
+        _staticProductIdsPromise = fetch(new URL('assets/static-product-ids.json', location.href))
+          .then(r => r.ok ? r.json() : null)
+          .then(ids => Array.isArray(ids) ? new Set(ids.map(String)) : null)
+          .catch(() => null);
+      }
+      return _staticProductIdsPromise;
+    }
+    async function productShareUrl(productId) {
+      const ids = await staticProductIds();
+      if (!ids || ids.has(String(productId))) {
+        // Point at the static /p/<id>/ page, not products.html — only the static
+        // page carries that product's own og:image, so link previews (WhatsApp,
+        // Telegram, etc.) show the product's photo instead of the generic logo.
+        return new URL('p/' + encodeURIComponent(String(productId)) + '/', location.href).href;
+      }
+      // لا صفحة ثابتة لهذا المنتج (بلا صورة أو طلبه موقوف) — رابط الكتالوج العادي بدل رابط ميت.
+      const url = new URL('products.html', location.href);
+      url.search = ''; url.hash = ''; url.searchParams.set('product', String(productId));
+      return url.href;
     }
     async function shareProduct(productId,button) {
       const product=visibleProducts(products).find(item=>String(item.id)===String(productId));
       if(!product)return;
-      const url=productShareUrl(product.id);
+      const url=await productShareUrl(product.id);
       const data={title:product.name,text:product.name+' — مؤسسة الأنسياب المتقدم',url};
       await window.ENSIYAB_PRODUCT_SHARE.share(data);
     }

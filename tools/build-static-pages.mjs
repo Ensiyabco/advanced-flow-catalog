@@ -234,6 +234,10 @@ async function main() {
 ${all.map(u => `  <url><loc>${encodeURI(u)}</loc><lastmod>${TODAY}</lastmod></url>`).join('\n')}
 </urlset>
 `);
+  // قائمة المنتجات اللي لها صفحة ثابتة (ولها og:image حقيقية)، يقرأها products.html حتى زر المشاركة
+  // ما يرسل رابط /p/<id>/ لمنتج ما له صفحة (كان يطلع رابط ميت بلا صورة).
+  await mkdir(path.join(ROOT, 'assets'), { recursive: true });
+  await writeFile(path.join(ROOT, 'assets', 'static-product-ids.json'), JSON.stringify([...withPage]));
   console.log(`products pages: ${withPage.size}, category pages: ${urls.filter(u => u.includes('/c/')).length}, sitemap urls: ${all.length}`);
 }
 
