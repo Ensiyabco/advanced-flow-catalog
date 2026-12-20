@@ -21,6 +21,14 @@ const slug = s => String(s || '').trim()
   .replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '').toLowerCase() || 'qism';
 // الشعار العام مو صورة منتج حقيقية
 const isPlaceholder = url => !url || /placeholder/i.test(url) || /\/assets\/images\/logo\.webp$/.test(url) || url.startsWith('file:');
+// واتساب (وبعض برامج المعاينة) ما يعرض صور og:image من نوع webp بشكل موثوق،
+// فنمرر صور المنتجات (webp) عبر محول مجاني يطلعها jpg بمقاس 1200×630 المعتمد لمعاينات المشاركة.
+// الصفحة نفسها تستمر تعرض صورة المنتج الأصلية webp، هذا فقط لوسم og:image.
+function shareImage(url) {
+  if (!url || !/\.webp(\?.*)?$/i.test(url)) return url;
+  const bare = url.replace(/^https?:\/\//, '');
+  return `https://wsrv.nl/?url=${encodeURIComponent(bare)}&output=jpg&w=1200&h=630&fit=cover&q=85`;
+}
 const cleanName = p => String(p.sourceName || p.name || '').replace(/\s+—\s+[A-Z0-9-]+$/i, '').trim();
 const code = p => p.salesCode || p.sku || p.itemNumber || '';
 
@@ -52,8 +60,11 @@ function layout({ title, description, canonical, ogImage, body, jsonLd, depth })
   <meta property="og:title" content="${esc(title)}">
   <meta property="og:description" content="${esc(description)}">
   <meta property="og:url" content="${canonical}">
-  <meta property="og:image" content="${esc(ogImage || OG_DEFAULT)}">
+  <meta property="og:image" content="${esc(shareImage(ogImage) || OG_DEFAULT)}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="${esc(shareImage(ogImage) || OG_DEFAULT)}">
   <link rel="icon" href="${up}assets/images/logo-sm.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
