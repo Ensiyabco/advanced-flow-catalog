@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /abu-market/
 
 Sitemap: https://ensiyabco.com/sitemap.xml

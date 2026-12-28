@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="سوق أبوعبدالرحمن">
+<meta name="theme-color" content="#0f1115">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" href="icons/icon-192.png">
+<title>سوق أبوعبدالرحمن</title>
+<style>
+  :root{
+    --bg:#0f1115; --card:#171a21; --card2:#1e222b; --border:#2a2f3a;
+    --text:#eef1f6; --muted:#9aa3b2; --accent:#3fb97f; --accent2:#ffb648;
+    --danger:#ff6b6b; --blue:#5b9bf7;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:'Segoe UI',Tahoma,Arial,sans-serif;padding-bottom:78px;}
+  header{position:sticky;top:0;background:var(--bg);padding:14px 16px 8px;z-index:10;border-bottom:1px solid var(--border)}
+  h1{font-size:19px;margin:0 0 4px}
+  .sub{color:var(--muted);font-size:12.5px;line-height:1.6}
+  button{border:none;border-radius:10px;padding:10px 14px;font-size:13.5px;cursor:pointer;font-weight:600}
+  .btn-main{background:var(--accent);color:#06240f;flex:1}
+  .btn-ghost{background:var(--card2);color:var(--text);border:1px solid var(--border)}
+  .btn-sm{padding:6px 10px;font-size:12px;border-radius:8px}
+
+  /* bottom nav */
+  .navbar{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--border);display:flex;z-index:20}
+  .navbtn{flex:1;background:none;border:none;color:var(--muted);padding:10px 4px;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:2px;border-radius:0}
+  .navbtn .ic{font-size:19px}
+  .navbtn.active{color:var(--accent)}
+
+  .tab{display:none}
+  .tab.active{display:block}
+
+  /* home launcher */
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:14px 16px}
+  .tile{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;position:relative;text-decoration:none;color:var(--text)}
+  .tile .ic{font-size:26px}
+  .tile .lbl{font-size:12px;text-align:center;line-height:1.3}
+  .tile .edit{position:absolute;top:4px;left:4px;background:var(--card2);border-radius:8px;width:20px;height:20px;font-size:11px;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+  .grouplbl{padding:10px 16px 0;color:var(--muted);font-size:12.5px;font-weight:600}
+
+  /* tracker */
+  main{padding:0 16px}
+  .cat{margin-top:18px}
+  .cat h2{font-size:15px;margin:0 0 8px;color:var(--accent2);display:flex;align-items:center;gap:6px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:10px;margin-bottom:10px}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th{color:var(--muted);font-weight:600;padding:4px 4px;text-align:center;font-size:11px}
+  th.name{text-align:right}
+  td{padding:6px 4px;text-align:center;border-top:1px solid var(--border)}
+  td.name{text-align:right;font-size:13px}
+  td.name small{display:block;color:var(--muted);font-size:10.5px}
+  .price{border:1px solid var(--border);background:var(--card2);color:var(--text);border-radius:7px;width:58px;padding:5px 2px;text-align:center;font-size:12.5px}
+  .price.best{background:rgba(63,185,127,.18);border-color:var(--accent);color:var(--accent);font-weight:700}
+  .storebar{display:flex;gap:6px;overflow-x:auto;margin:10px 16px 2px;padding-bottom:4px}
+  .chip{background:var(--card2);border:1px solid var(--border);border-radius:20px;padding:6px 12px;font-size:12px;white-space:nowrap;color:var(--text);display:flex;align-items:center;gap:6px}
+  .chip input{background:none;border:none;color:var(--text);font-size:12px;width:60px;text-align:center}
+  .chip .x{color:var(--danger);cursor:pointer;font-weight:700}
+  .addstore{background:var(--card2);border:1px dashed var(--border);border-radius:20px;padding:6px 12px;font-size:12px;color:var(--muted);cursor:pointer;white-space:nowrap}
+  .addrow{display:flex;gap:6px;margin-top:10px}
+  .addrow input,.addrow select{flex:1;background:var(--card2);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:8px;font-size:13px}
+  .note{background:#1a2230;border:1px solid #2a3b55;color:#bcd3f0;font-size:12px;line-height:1.8;border-radius:12px;padding:12px;margin:14px 16px}
+  .note b{color:#fff}
+  .updatebar{display:flex;gap:8px;margin:10px 16px;flex-wrap:wrap}
+  .updated-tag{font-size:10.5px;color:var(--muted);display:block;text-align:center;padding:6px 0 2px}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="pageTitle">🛍️ سوق أبوعبدالرحمن</h1>
+  <div class="sub" id="pageSub">اختصاراتك لكل الأسواق والتوصيل، ومتابع أسعار بيتكم — كله بمكان وحد.</div>
+</header>
+
+<!-- ================= HOME TAB ================= -->
+<div class="tab active" id="tab-home">
+  <div class="note" style="margin-top:12px">
+    <b>خلّيها تفتح على طول من جوالك:</b> اضغط قائمة المتصفح (⋮ بالأندرويد، أو زر المشاركة بالآيفون) ثم
+    <b>"إضافة إلى الشاشة الرئيسية" / "تثبيت التطبيق"</b>. بعدها تطلع لك أيقونة بشاشة جوالك تفتح هذي الصفحة
+    مباشرة بدون شريط المتصفح، زي أي تطبيق ثاني.
+  </div>
+
+  <div class="grouplbl">🏪 الأسواق</div>
+  <div class="grid" id="storeGrid"></div>
+
+  <div class="grouplbl">🚚 توصيل وتسوق</div>
+  <div class="grid" id="deliveryGrid"></div>
+
+  <div class="updatebar">
+    <button class="btn-ghost btn-sm" style="width:100%" id="addTileBtn">+ إضافة اختصار جديد</button>
+  </div>
+
+  <div class="note">
+    شفت الفيديوهات اللي رفعتها — تأكدت إن <b>"كيو"</b> و<b>"الصالة الاقتصادية"</b> أسواق حقيقية فعلاً، لكن ما لقيت
+    لهم موقع إلكتروني رسمي للطلب أونلاين، فربطتهما حاليًا بصفحة بحث داخل متجر Google Play عشان تقدر تنزّل تطبيقهم
+    بضغطة. لو تعرف اسم التطبيق بالضبط أو رابطه بمتجر Google Play، اضغط ✎ وحطه مباشرة ويصير أسرع.
+    <br><br>
+    بعض الأسواق (زي العثيم) ما عندها توصيل مباشر من موقعها، تطلب منتجاتها عادة عبر تطبيقات التوصيل أو نون.
+    اضغط زر ✎ على أي أيقونة لو تبي تغيّر اسمها أو رابطها.
+  </div>
+</div>
+
+<!-- ================= TRACKER TAB ================= -->
+<div class="tab" id="tab-tracker">
+  <div class="storebar" id="storebar"></div>
+
+  <div class="updatebar">
+    <button class="btn-main" id="askUpdateAll">🔄 اطلب تحديث كل الأسعار الناقصة</button>
+    <button class="btn-ghost btn-sm" id="exportBtn">📋 نسخ التقرير</button>
+  </div>
+
+  <div class="note">
+    الصفحة تحفظ المنتجات والأسعار بجهازك. ما أقدر أسحب الأسعار تلقائيًا كل يوم من تطبيقات الأسواق لأن أغلبها
+    يحتاج تسجيل دخول أو تحديد موقعك، لكن لما تضغط "اطلب تحديث" ترسل لي رسالة جاهزة بالمنتجات الناقصة وأبحث لك
+    أونلاين وأحدّث الصفحة. أي سعر تشوفه بنفسك تقدر تكتبه يدويًا.
+  </div>
+
+  <main id="main"></main>
+
+  <div class="addrow" style="margin:14px 16px 20px">
+    <input id="newName" placeholder="اسم منتج جديد">
+    <input id="newUnit" placeholder="الحجم/الوزن" style="max-width:90px">
+    <select id="newCat"></select>
+    <button class="btn-ghost btn-sm" id="addItemBtn">+ إضافة</button>
+  </div>
+  <span class="updated-tag" id="lastUpdated"></span>
+</div>
+
+<div class="navbar">
+  <button class="navbtn active" data-tab="home"><span class="ic">🏠</span>الرئيسية</button>
+  <button class="navbtn" data-tab="tracker"><span class="ic">📊</span>متابع الأسعار</button>
+</div>
+
+<script>
+/* ---------------- tabs ---------------- */
+document.querySelectorAll('.navbtn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.navbtn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-'+btn.dataset.tab).classList.add('active');
+  });
+});
+
+/* ---------------- launcher (home) ---------------- */
+const LAUNCHER_KEY='launcherData_v1';
+const seedLauncher = {
+  stores: [
+    {name:"بندة", emoji:"🐼", url:"https://play.google.com/store/search?q=Panda%20%D8%A8%D9%86%D8%AF%D9%87&c=apps"},
+    {name:"كيو", emoji:"🛒", url:"https://play.google.com/store/search?q=Q%20%D9%83%D9%8A%D9%88%20%D8%AA%D8%B7%D8%A8%D9%8A%D9%82&c=apps"},
+    {name:"الصالة الاقتصادية", emoji:"🏷️", url:"https://play.google.com/store/search?q=%D8%A7%D9%84%D8%B5%D8%A7%D9%84%D8%A9%20%D8%A7%D9%84%D8%A7%D9%82%D8%AA%D8%B5%D8%A7%D8%AF%D9%8A%D8%A9&c=apps", note:"ما لقيت موقع رسمي، هذا بحث بمتجر Google Play"},
+    {name:"العثيم", emoji:"🏬", url:"https://www.othaimmarkets.com"},
+    {name:"لولو", emoji:"🟢", url:"https://gcc.luluhypermarket.com/ar-sa/"},
+    {name:"الدانوب", emoji:"🔵", url:"https://danube.sa"}
+  ],
+  delivery: [
+    {name:"أمازون", emoji:"📦", url:"https://www.amazon.sa"},
+    {name:"نون", emoji:"🟡", url:"https://www.noon.com/saudi-ar/"},
+    {name:"هنقرستيشن", emoji:"🍔", url:"https://www.hungerstation.com"},
+    {name:"جاهز", emoji:"🚗", url:"https://jahez.net"},
+    {name:"نينجا", emoji:"🥷", url:"https://ninja.sa"},
+    {name:"مرسول", emoji:"🛵", url:"https://mrsool.co"}
+  ]
+};
+function loadLauncher(){
+  try{ const raw = localStorage.getItem(LAUNCHER_KEY); if(raw) return JSON.parse(raw); }catch(e){}
+  return JSON.parse(JSON.stringify(seedLauncher));
+}
+function saveLauncher(){ try{ localStorage.setItem(LAUNCHER_KEY, JSON.stringify(launcher)); }catch(e){} }
+let launcher = loadLauncher();
+if(!launcher.stores) launcher = JSON.parse(JSON.stringify(seedLauncher));
+
+function openTile(t){
+  if(!t.url){
+    const u = prompt('ما عندي رابط محفوظ لـ "'+t.name+'". اكتب الرابط أو اسم التطبيق الصحيح:');
+    if(u && u.trim()){
+      t.url = u.trim().startsWith('http') ? u.trim() : ('https://www.google.com/search?q='+encodeURIComponent(u.trim()+' السعودية تطبيق موقع'));
+      saveLauncher(); renderLauncher();
+    }
+    return;
+  }
+  window.open(t.url, '_blank');
+}
+function editTile(list, i){
+  const t = list[i];
+  const name = prompt('اسم الاختصار:', t.name);
+  if(name===null) return;
+  const url = prompt('الرابط (موقع التطبيق):', t.url||'');
+  if(url===null) return;
+  t.name = name.trim()||t.name;
+  t.url = url.trim();
+  saveLauncher(); renderLauncher();
+}
+function renderGrid(elId, list){
+  const grid = document.getElementById(elId);
+  grid.innerHTML='';
+  list.forEach((t,i)=>{
+    const div = document.createElement('div');
+    div.className='tile';
+    div.innerHTML = `<span class="ic">${t.emoji||'🔗'}</span><span class="lbl">${t.name}</span><span class="edit">✎</span>`;
+    div.querySelector('.lbl').parentElement.addEventListener('click', e=>{
+      if(e.target.classList.contains('edit')) return;
+      openTile(t);
+    });
+    div.querySelector('.edit').addEventListener('click', e=>{
+      e.stopPropagation();
+      editTile(list, i);
+    });
+    grid.appendChild(div);
+  });
+}
+document.getElementById('addTileBtn').addEventListener('click', ()=>{
+  const name = prompt('اسم التطبيق/السوق الجديد:');
+  if(!name) return;
+  const url = prompt('الرابط (اختياري، تقدر تضيفه بعدين):','') || '';
+  launcher.delivery.push({name:name.trim(), emoji:'🔗', url:url.trim()});
+  saveLauncher(); renderLauncher();
+});
+function renderLauncher(){
+  renderGrid('storeGrid', launcher.stores);
+  renderGrid('deliveryGrid', launcher.delivery);
+}
+renderLauncher();
+
+/* ---------------- price tracker ---------------- */
+const STORAGE_KEY='priceTrackerData_v2';
+
+const seed = {
+  stores: ["كارفور","الصالة الاقتصادية","بندة","العثيم","لولو","الدانوب"],
+  categories: [
+    {name:"الأرز والمعكرونة والمعلبات", items:[
+      {name:"أرز بسمتي", unit:"5 كجم", prices:{"كارفور":54.80}},
+      {name:"أرز عنبر", unit:"5 كجم", prices:{"كارفور":43.99}},
+      {name:"معكرونة", unit:"400 جم", prices:{}},
+      {name:"إندومي", unit:"كرتون", prices:{}},
+      {name:"تونة", unit:"علبة", prices:{}},
+      {name:"زيت طبخ", unit:"1.8 لتر", prices:{}},
+      {name:"زيت زيتون", unit:"1 لتر", prices:{}},
+      {name:"قشطة", unit:"علبة", prices:{}}
+    ]},
+    {name:"منظفات", items:[
+      {name:"صابون دايت", unit:"عبوة", prices:{}},
+      {name:"أومو", unit:"عبوة", prices:{}},
+      {name:"صابون غسيل (عام)", unit:"عبوة", prices:{}}
+    ]},
+    {name:"ألبان وعصائر", items:[
+      {name:"حليب", unit:"لتر", prices:{}},
+      {name:"لبن زبادي", unit:"عبوة", prices:{}},
+      {name:"عصير", unit:"لتر", prices:{}}
+    ]},
+    {name:"مجمدات", items:[
+      {name:"ستربس دجاج", unit:"كيس", prices:{}},
+      {name:"ناجتس", unit:"كيس", prices:{}},
+      {name:"بوب كورن", unit:"كيس", prices:{}},
+      {name:"روبيان مجمد", unit:"كيس", prices:{}},
+      {name:"فواكه مجمدة (مانجا/فراولة)", unit:"كيس", prices:{}}
+    ]},
+    {name:"حلويات وشوكولاتة", items:[
+      {name:"كتكات", unit:"عبوة", prices:{}},
+      {name:"تويكس", unit:"عبوة", prices:{}},
+      {name:"مارس", unit:"عبوة", prices:{}},
+      {name:"سنيكرز", unit:"عبوة", prices:{}}
+    ]},
+    {name:"خضار وفواكه", items:[
+      {name:"أفوكادو", unit:"كجم", prices:{}},
+      {name:"فراولة", unit:"علبة", prices:{}},
+      {name:"جوافة", unit:"كجم", prices:{}},
+      {name:"مانجا", unit:"كجم", prices:{}}
+    ]},
+    {name:"مخبوزات", items:[
+      {name:"فطاير جاهزة", unit:"علبة", prices:{}}
+    ]}
+  ]
+};
+
+function load(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw) return JSON.parse(raw);
+  }catch(e){}
+  return JSON.parse(JSON.stringify(seed));
+}
+function save(){
+  data.lastUpdated = new Date().toLocaleString('ar-SA');
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }catch(e){}
+}
+
+let data = load();
+if(!data.stores) data = JSON.parse(JSON.stringify(seed));
+
+function renderStoreBar(){
+  const bar = document.getElementById('storebar');
+  bar.innerHTML='';
+  data.stores.forEach((s,i)=>{
+    const chip = document.createElement('div');
+    chip.className='chip';
+    chip.innerHTML = `<input value="${s}" data-i="${i}"><span class="x" data-del="${i}">×</span>`;
+    bar.appendChild(chip);
+  });
+  const add = document.createElement('div');
+  add.className='addstore';
+  add.textContent='+ سوق';
+  add.onclick=()=>{
+    const name = prompt('اسم السوق الجديد:');
+    if(name && name.trim()){ data.stores.push(name.trim()); save(); renderAll(); }
+  };
+  bar.appendChild(add);
+
+  bar.querySelectorAll('input').forEach(inp=>{
+    inp.addEventListener('change', e=>{
+      const i = +e.target.dataset.i;
+      const oldName = data.stores[i];
+      const newName = e.target.value.trim() || oldName;
+      data.stores[i] = newName;
+      data.categories.forEach(c=>c.items.forEach(it=>{
+        if(it.prices[oldName]!==undefined && oldName!==newName){
+          it.prices[newName] = it.prices[oldName];
+          delete it.prices[oldName];
+        }
+      }));
+      save(); renderAll();
+    });
+  });
+  bar.querySelectorAll('.x').forEach(x=>{
+    x.addEventListener('click', e=>{
+      const i = +e.target.dataset.del;
+      if(confirm('حذف هذا السوق من الجدول؟')){
+        const name = data.stores[i];
+        data.stores.splice(i,1);
+        data.categories.forEach(c=>c.items.forEach(it=>{ delete it.prices[name]; }));
+        save(); renderAll();
+      }
+    });
+  });
+}
+
+function bestStore(item){
+  let best=null,bestVal=Infinity;
+  data.stores.forEach(s=>{
+    const v = item.prices[s];
+    if(typeof v === 'number' && v>0 && v<bestVal){ bestVal=v; best=s; }
+  });
+  return best;
+}
+
+function renderMain(){
+  const main = document.getElementById('main');
+  main.innerHTML='';
+  data.categories.forEach(cat=>{
+    const catDiv = document.createElement('div');
+    catDiv.className='cat';
+    const h2 = document.createElement('h2');
+    h2.textContent = '📦 '+cat.name;
+    catDiv.appendChild(h2);
+    const card = document.createElement('div');
+    card.className='card';
+    const table = document.createElement('table');
+
+    const thead = document.createElement('tr');
+    thead.innerHTML = '<th class="name">المنتج</th>' + data.stores.map(s=>`<th>${s}</th>`).join('');
+    table.appendChild(thead);
+
+    cat.items.forEach((item,idx)=>{
+      const tr = document.createElement('tr');
+      const best = bestStore(item);
+      let rowHtml = `<td class="name">${item.name}<small>${item.unit||''}</small></td>`;
+      data.stores.forEach(s=>{
+        const val = item.prices[s];
+        const isBest = best===s;
+        rowHtml += `<td><input class="price ${isBest?'best':''}" type="number" step="0.01" placeholder="--" value="${val!==undefined?val:''}" data-cat="${cat.name}" data-item="${idx}" data-store="${s}"></td>`;
+      });
+      tr.innerHTML = rowHtml;
+      table.appendChild(tr);
+    });
+    card.appendChild(table);
+    catDiv.appendChild(card);
+    main.appendChild(catDiv);
+  });
+
+  main.querySelectorAll('.price').forEach(inp=>{
+    inp.addEventListener('change', e=>{
+      const catName = e.target.dataset.cat;
+      const idx = +e.target.dataset.item;
+      const store = e.target.dataset.store;
+      const cat = data.categories.find(c=>c.name===catName);
+      const v = parseFloat(e.target.value);
+      if(!isNaN(v) && v>0) cat.items[idx].prices[store]=v;
+      else delete cat.items[idx].prices[store];
+      save(); renderMain();
+    });
+  });
+}
+
+function renderCatSelect(){
+  const sel = document.getElementById('newCat');
+  sel.innerHTML = data.categories.map(c=>`<option value="${c.name}">${c.name}</option>`).join('');
+}
+
+function renderAll(){
+  renderStoreBar();
+  renderMain();
+  renderCatSelect();
+  const tag = document.getElementById('lastUpdated');
+  tag.textContent = data.lastUpdated ? ('آخر تحديث: '+data.lastUpdated) : 'ما فيه تحديث محفوظ بعد';
+}
+
+document.getElementById('addItemBtn').onclick = ()=>{
+  const name = document.getElementById('newName').value.trim();
+  const unit = document.getElementById('newUnit').value.trim();
+  const catName = document.getElementById('newCat').value;
+  if(!name) return;
+  const cat = data.categories.find(c=>c.name===catName);
+  cat.items.push({name, unit, prices:{}});
+  document.getElementById('newName').value='';
+  document.getElementById('newUnit').value='';
+  save(); renderAll();
+};
+
+function buildMissingList(){
+  const lines=[];
+  data.categories.forEach(cat=>{
+    cat.items.forEach(item=>{
+      const missing = data.stores.filter(s=> !(typeof item.prices[s]==='number' && item.prices[s]>0));
+      if(missing.length) lines.push(`- ${item.name} (${item.unit||''}) — ناقص عند: ${missing.join('، ')}`);
+    });
+  });
+  return lines;
+}
+
+document.getElementById('askUpdateAll').onclick = ()=>{
+  const lines = buildMissingList();
+  let msg;
+  if(lines.length===0){
+    msg = 'كل أسعار صفحة متابع الأسعار محدثة، لكن أبغاك تراجع لي الأسعار القديمة وتحدثها إذا تغيرت.';
+  } else {
+    msg = 'ابحث لي عن أسعار هذه المنتجات في الأسواق التالية: '+data.stores.join('، ')+
+      '، وأعطني أرخص سعر لكل منتج ومن أي سوق:\n' + lines.slice(0,25).join('\n') +
+      (lines.length>25 ? `\n...وباقي ${lines.length-25} منتج أيضًا.` : '') +
+      '\n\nبعد ما تجيبها، حدّث بيانات صفحة "متابع أسعار المنتجات المنزلية".';
+  }
+  if(window.sendPrompt){ sendPrompt(msg); }
+  else { navigator.clipboard?.writeText(msg); alert('تم نسخ الطلب، الصقه في المحادثة.'); }
+};
+
+document.getElementById('exportBtn').onclick = ()=>{
+  const lines=['📊 تقرير أسعار اليوم - '+new Date().toLocaleDateString('ar-SA')];
+  data.categories.forEach(cat=>{
+    cat.items.forEach(item=>{
+      const best = bestStore(item);
+      if(best) lines.push(`${item.name}: ${item.prices[best]} ريال (${best})`);
+    });
+  });
+  const text = lines.join('\n');
+  if(navigator.clipboard){ navigator.clipboard.writeText(text); alert('تم نسخ التقرير'); }
+};
+
+renderAll();
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load', ()=>{
+    navigator.serviceWorker.register('service-worker.js').catch(()=>{});
+  });
+}
+</script>
+</body>
+</html>
